@@ -66,7 +66,7 @@ class _DashboardPageState extends State<DashboardPage> {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
+                  color: Colors.grey.withValues(alpha: 0.1),
                   spreadRadius: 1,
                   blurRadius: 5,
                   offset: Offset(0, 2),
@@ -129,9 +129,6 @@ class _DashboardPageState extends State<DashboardPage> {
       case 2:
         return _buildProgressTab();
       case 3:
-      // case 2:
-      //   return _buildProgressTab();
-      case 2:
         return _buildWeatherTab();
       default:
         return _buildOverviewTab();
@@ -257,62 +254,6 @@ class _DashboardPageState extends State<DashboardPage> {
             'জমি ১ এ সেচ দেওয়া হয়েছে',
             Icons.water_drop,
             Color(0xFF8BC34A),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFarmersTab() {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Supervisor Info
-          _buildSectionCard(
-            'সুপারভাইজার তথ্য',
-            Icons.supervisor_account,
-            Color(0xFF4CAF50),
-            [
-              _buildInfoRow('নাম', 'আব্দুল রহমান'),
-              _buildInfoRow('মোবাইল', '০১৭১২-৩৪৫৬৭৮'),
-              _buildInfoRow('ইমেইল', 'abdul@example.com'),
-              _buildInfoRow('জেলা', 'ঢাকা'),
-              _buildInfoRow('উপজেলা', 'মোহাম্মদপুর'),
-              _buildInfoRow('গ্রাম', 'মোহাম্মদপুর'),
-              _buildInfoRow('গ্রুপ', 'A, B, C'),
-              _buildInfoRow('কৃষক সংখ্যা', '৪৫ জন'),
-            ],
-          ),
-
-          SizedBox(height: 16),
-
-          // Farmer Groups
-          _buildSectionCard(
-            'কৃষক গ্রুপসমূহ',
-            Icons.group_work,
-            Color(0xFF2196F3),
-            [
-              _buildGroupInfo('গ্রুপ A', '১৫ জন', 'ধান, গম'),
-              _buildGroupInfo('গ্রুপ B', '১৮ জন', 'সবজি, ফল'),
-              _buildGroupInfo('গ্রুপ C', '১২ জন', 'মিশ্র ফসল'),
-            ],
-          ),
-
-          SizedBox(height: 16),
-
-          // Location Distribution
-          _buildSectionCard(
-            'অবস্থান অনুযায়ী কৃষক',
-            Icons.location_on,
-            Color(0xFFFF9800),
-            [
-              _buildLocationInfo('ঢাকা জেলা', '৩৫ জন'),
-              _buildLocationInfo('মোহাম্মদপুর উপজেলা', '২৫ জন'),
-              _buildLocationInfo('গুলশান', '২০ জন'),
-              _buildLocationInfo('লালবাগ', '১৫ জন'),
-            ],
           ),
         ],
       ),
@@ -535,7 +476,7 @@ class _DashboardPageState extends State<DashboardPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 5,
             offset: Offset(0, 2),
@@ -585,9 +526,9 @@ class _DashboardPageState extends State<DashboardPage> {
       child: Container(
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withOpacity(0.3)),
+          border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Column(
           children: [
@@ -623,7 +564,7 @@ class _DashboardPageState extends State<DashboardPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -635,7 +576,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Container(
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: color, size: 20),
@@ -684,7 +625,7 @@ class _DashboardPageState extends State<DashboardPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 5,
             offset: Offset(0, 2),
@@ -697,7 +638,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -721,101 +662,6 @@ class _DashboardPageState extends State<DashboardPage> {
           Padding(
             padding: EdgeInsets.all(16),
             child: Column(children: children),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(fontSize: 14, color: Colors.grey[600])),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[800],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGroupInfo(String groupName, String memberCount, String crops) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 8),
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                groupName,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[800],
-                ),
-              ),
-              Text(
-                crops,
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-              ),
-            ],
-          ),
-          Text(
-            memberCount,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF4CAF50),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLocationInfo(String location, String farmerCount) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 8),
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            location,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[800],
-            ),
-          ),
-          Text(
-            farmerCount,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF2196F3),
-            ),
           ),
         ],
       ),
@@ -1132,9 +978,9 @@ class _DashboardPageState extends State<DashboardPage> {
       margin: EdgeInsets.only(bottom: 8),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFFFF5722).withOpacity(0.1),
+        color: Color(0xFFFF5722).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Color(0xFFFF5722).withOpacity(0.3)),
+        border: Border.all(color: Color(0xFFFF5722).withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -1169,9 +1015,9 @@ class _DashboardPageState extends State<DashboardPage> {
       margin: EdgeInsets.only(bottom: 8),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFF4CAF50).withOpacity(0.1),
+        color: Color(0xFF4CAF50).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Color(0xFF4CAF50).withOpacity(0.3)),
+        border: Border.all(color: Color(0xFF4CAF50).withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [

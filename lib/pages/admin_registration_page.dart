@@ -68,7 +68,7 @@ class _AdminRegistrationPageState extends State<AdminRegistrationPage> {
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: Color(0xFF9C27B0).withOpacity(0.1),
+                          color: Color(0xFF9C27B0).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(40),
                         ),
                         child: Icon(

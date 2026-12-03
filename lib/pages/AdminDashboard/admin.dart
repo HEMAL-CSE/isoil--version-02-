@@ -1,9 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:krishimanage/pages/AgricultureOfficer/Agri_officer_profile.dart';
-import 'package:krishimanage/providers/app_provider.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
@@ -228,14 +225,8 @@ class AdminDashboardPage extends StatelessWidget {
           displayCount = 'Error';
         } else if (snapshot.hasData) {
           // Extract count from API response
-          // This depends on your API response structure
-          if (snapshot.data! is List) {
-            displayCount = (snapshot.data! as List).length.toString();
-          } else if (snapshot.data!.length != null) {
-            displayCount = snapshot.data!.length.toString();
-          } else {
-            displayCount = snapshot.data!.length.toString();
-          }
+          final data = snapshot.data!;
+          displayCount = data.length.toString();
         }
 
         return Container(
@@ -244,7 +235,7 @@ class AdminDashboardPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
+                color: Colors.grey.withValues(alpha: 0.1),
                 spreadRadius: 1,
                 blurRadius: 5,
                 offset: Offset(0, 3),
@@ -263,7 +254,7 @@ class AdminDashboardPage extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -547,7 +538,7 @@ class Agricultureofficer extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               spreadRadius: 1,
               blurRadius: 5,
               offset: Offset(0, 3),
@@ -562,7 +553,7 @@ class Agricultureofficer extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class CustomDatePicker extends StatefulWidget {
 
-  DateTime? date;
+  final DateTime? date;
 
   final selectDate;
 
@@ -10,7 +10,7 @@ class CustomDatePicker extends StatefulWidget {
 
   final title;
 
-  CustomDatePicker({super.key, required this.date,
+  const CustomDatePicker({super.key, required this.date,
     required this.selectDate,
     required this.title,
   });

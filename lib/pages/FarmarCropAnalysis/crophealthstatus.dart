@@ -240,7 +240,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.3),
+            color: Colors.green.withValues(alpha: 0.3),
             blurRadius: 8,
             offset: Offset(0, 4),
           ),
@@ -260,7 +260,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -283,7 +283,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
         Container(
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, size: 20, color: Colors.white),
@@ -316,7 +316,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 5,
             offset: Offset(0, 3),
           ),
@@ -328,7 +328,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: crop['color'].withOpacity(0.1),
+              color: crop['color'].withValues(alpha: 0.1),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(15),
                 topRight: Radius.circular(15),
@@ -340,7 +340,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: crop['color'].withOpacity(0.2),
+                    color: crop['color'].withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(crop['icon'], color: crop['color'], size: 30),
@@ -378,7 +378,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _getHealthColor(crop['overallHealth']).withOpacity(0.1),
+                    color: _getHealthColor(crop['overallHealth']).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -437,7 +437,7 @@ class _CropStatusPageState extends State<CropStatusPage> {
                         gradient: LinearGradient(
                           colors: [
                             _getHealthColor(crop['overallHealth']),
-                            _getHealthColor(crop['overallHealth']).withOpacity(0.7),
+                            _getHealthColor(crop['overallHealth']).withValues(alpha: 0.7),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(4),
@@ -500,9 +500,9 @@ class _CropStatusPageState extends State<CropStatusPage> {
                   child: Container(
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.05),
+                      color: Colors.red.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.red.withOpacity(0.1)),
+                      border: Border.all(color: Colors.red.withValues(alpha: 0.1)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -546,9 +546,9 @@ class _CropStatusPageState extends State<CropStatusPage> {
                   child: Container(
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.05),
+                      color: Colors.green.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.green.withOpacity(0.1)),
+                      border: Border.all(color: Colors.green.withValues(alpha: 0.1)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -596,16 +596,16 @@ class _CropStatusPageState extends State<CropStatusPage> {
     return Container(
       padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: spec['color'].withOpacity(0.1),
+        color: spec['color'].withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: spec['color'].withOpacity(0.2)),
+        border: Border.all(color: spec['color'].withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: spec['color'].withOpacity(0.2),
+              color: spec['color'].withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Icon(spec['icon'], size: 16, color: spec['color']),

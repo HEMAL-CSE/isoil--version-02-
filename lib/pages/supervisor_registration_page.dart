@@ -85,7 +85,7 @@ class _SupervisorRegistrationPageState extends State<SupervisorRegistrationPage>
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: Color(0xFF2196F3).withOpacity(0.1),
+                          color: Color(0xFF2196F3).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(40),
                         ),
                         child: Icon(
@@ -316,7 +316,7 @@ class _SupervisorRegistrationPageState extends State<SupervisorRegistrationPage>
                 //   runSpacing: 8,
                 //   children: _selectedGroups.map((group) => Chip(
                 //     label: Text(group),
-                //     backgroundColor: Color(0xFF2196F3).withOpacity(0.1),
+                //     backgroundColor: Color(0xFF2196F3).withValues(alpha: 0.1),
                 //     deleteIcon: Icon(Icons.close, size: 18),
                 //     onDeleted: () {
                 //       setState(() {

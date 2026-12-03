@@ -94,7 +94,6 @@ class FarmerApp extends StatelessWidget {
       //   AgriOfficer Dashboard
         '/officerdashboard': (context) => AgriOfficer_CropService(),
 
-        '/settings': (context) =>  SettingsPage(),
         '/farmer_crop_list': (context) => Farmercroplist(),
 
 
@@ -115,10 +114,6 @@ class FarmerApp extends StatelessWidget {
         '/fertilizerananalysis': (context) => CropAnalysisPage(),
 
         '/crophealthstaus': (context) => CropStatusPage(),
-
-
-        '/agriofficerapprove': (context) => AgriOfficerApprove()
-
       },
       debugShowCheckedModeBanner: false,
     );

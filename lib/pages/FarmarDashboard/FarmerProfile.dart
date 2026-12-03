@@ -179,13 +179,6 @@ class _FarmerProfilePageState extends State<FarmerProfilePage> {
     }
   }
 
-  String _getProfilePictureUrl() {
-    if (farmerData?['profilePicture'] != null) {
-      return 'http://68.178.163.174:8080/api/uploads/${farmerData!['profilePicture']}';
-    }
-    return '';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

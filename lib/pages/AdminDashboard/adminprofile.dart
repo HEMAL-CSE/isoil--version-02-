@@ -257,14 +257,4 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
       ),
     );
   }
-
-  void _openMap() {
-    // You can implement map opening functionality here
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('মানচিত্র খোলা হচ্ছে...'),
-        backgroundColor: Colors.green,
-      ),
-    );
-  }
 }

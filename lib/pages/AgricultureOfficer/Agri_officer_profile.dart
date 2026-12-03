@@ -472,13 +472,4 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
       ),
     );
   }
-
-  void _openMap() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('মানচিত্র খোলা হচ্ছে...'),
-        backgroundColor: Colors.green,
-      ),
-    );
-  }
 }

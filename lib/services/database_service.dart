@@ -338,8 +338,6 @@ class DatabaseService {
 
   // Dashboard statistics
   Future<Map<String, dynamic>> getDashboardStats(int userId) async {
-    final db = await database;
-
     // Get user's lands
     final lands = await getLandsByUserId(userId);
     final totalLands = lands.length;

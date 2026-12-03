@@ -25,10 +25,7 @@ class _LoginPageState extends State<LoginPage> {
   String _selectedUserType = 'select';
   bool _isPasswordVisible = false;
   bool _isLoading = false;
-  bool _isOtpSent = false;
-  bool _isOtpVerified = false;
   int _otpResendTimer = 30;
-  bool _canResendOtp = false;
 
   final List<String> _userTypes = ['select','farmer', 'supervisor', 'admin'];
 
@@ -59,8 +56,6 @@ class _LoginPageState extends State<LoginPage> {
           if (_otpResendTimer > 0) {
             _otpResendTimer--;
             _startOtpTimer();
-          } else {
-            _canResendOtp = true;
           }
         });
       }
@@ -73,11 +68,7 @@ class _LoginPageState extends State<LoginPage> {
       // Decode the JWT token
       Map<String, dynamic> decodedToken = JwtDecoder.decode(token);
 
-      // Extract the values of 'user_id' and 'role'
-      String userId = decodedToken['user_id'];
-      String role = decodedToken['role'];
-
-      // Print the values or use them in your app
+      // Return the decoded token claims
       return decodedToken;
     } catch (e) {
       print("Error decoding token: $e");
@@ -423,10 +414,7 @@ class _LoginPageState extends State<LoginPage> {
                             onChanged: (String? value) {
                               setState(() {
                                 _selectedUserType = value!;
-                                _isOtpSent = false;
-                                _isOtpVerified = false;
                                 _otpResendTimer = 30;
-                                _canResendOtp = false;
                                 _startOtpTimer();
                               });
                             },
@@ -874,106 +862,6 @@ class _LoginPageState extends State<LoginPage> {
       ),
       validator: validator,
     );
-  }
-
-  void _sendOtp() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      // Simulate OTP sending
-      await Future.delayed(Duration(seconds: 2));
-
-      setState(() {
-        _isLoading = false;
-        _isOtpSent = true;
-        _otpResendTimer = 30;
-        _canResendOtp = false;
-      });
-
-      _startOtpTimer();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('ওটিপি পাঠানো হয়েছে: 123456'),
-          backgroundColor: Color(0xFF4CAF50),
-        ),
-      );
-    }
-  }
-
-  void _verifyOtp() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      // Simulate OTP verification
-      await Future.delayed(Duration(seconds: 1));
-
-      setState(() {
-        _isLoading = false;
-        _isOtpVerified = true;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('ওটিপি যাচাইকরণ সফল!'),
-          backgroundColor: Color(0xFF4CAF50),
-        ),
-      );
-    }
-  }
-
-  void _resendOtp() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate OTP resending
-    await Future.delayed(Duration(seconds: 1));
-
-    setState(() {
-      _isLoading = false;
-      _otpResendTimer = 30;
-      _canResendOtp = false;
-    });
-
-    _startOtpTimer();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('ওটিপি পুনরায় পাঠানো হয়েছে: 123456'),
-        backgroundColor: Color(0xFF4CAF50),
-      ),
-    );
-  }
-
-  void _handleLogin() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      // Simulate login process
-      await Future.delayed(Duration(seconds: 2));
-
-      setState(() {
-        _isLoading = false;
-      });
-
-      // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('লগইন সফল হয়েছে!'),
-          backgroundColor: Color(0xFF4CAF50),
-        ),
-      );
-
-      // Navigate to main app
-      Navigator.pushReplacementNamed(context, '/');
-    }
   }
 
   @override

@@ -160,12 +160,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         color: isRead ? Colors.white : Color(0xFFF0FFF0),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isRead ? Colors.grey[300]! : Color(0xFF4CAF50).withOpacity(0.3),
+          color: isRead ? Colors.grey[300]! : Color(0xFF4CAF50).withValues(alpha: 0.3),
           width: isRead ? 1 : 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 4,
             offset: Offset(0, 2),
           ),
@@ -176,10 +176,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () {
-            // Handle notification tap
-            final route = data['route'] ?? '/home';
-            // Navigator.pushNamed(context, route);
-
             // Mark as read
             if (!isRead) {
               setState(() {

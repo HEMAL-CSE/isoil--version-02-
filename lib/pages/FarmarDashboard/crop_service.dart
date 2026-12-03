@@ -981,7 +981,7 @@
 //           ),
 //           if (isLoading)
 //             Container(
-//               color: Colors.black.withOpacity(0.5),
+//               color: Colors.black.withValues(alpha: 0.5),
 //               child: const Center(
 //                 child: CircularProgressIndicator(),
 //               ),
@@ -1155,7 +1155,7 @@ class _CropServiceState extends State<CropService> {
 
           // Send request
           var response = await request.send();
-          var responseString = await response.stream.bytesToString();
+          await response.stream.drain<void>();
 
           if (response.statusCode == 200) {
             successCount++;
@@ -1541,7 +1541,7 @@ class _CropServiceState extends State<CropService> {
           ),
           if (isLoading)
             Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: const Center(
                 child: CircularProgressIndicator(),
               ),

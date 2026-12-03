@@ -183,7 +183,7 @@ class _CroppingPageState extends State<CroppingPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -229,7 +229,7 @@ class _CroppingPageState extends State<CroppingPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -247,7 +247,7 @@ class _CroppingPageState extends State<CroppingPage> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: Color(0xFF4CAF50).withOpacity(0.1),
+                    color: Color(0xFF4CAF50).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -340,7 +340,7 @@ class _CroppingPageState extends State<CroppingPage> {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Color(0xFF8BC34A).withOpacity(0.1),
+                      color: Color(0xFF8BC34A).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(

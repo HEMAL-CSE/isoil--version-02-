@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 class CropAnalysisPage extends StatefulWidget {
   @override
@@ -137,7 +136,7 @@ class _CropAnalysisPageState extends State<CropAnalysisPage> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.green.withOpacity(0.2),
+                      color: Colors.green.withValues(alpha: 0.2),
                       blurRadius: 8,
                       offset: Offset(0, 2),
                     ),
@@ -193,8 +192,8 @@ class _CropAnalysisPageState extends State<CropAnalysisPage> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                data['color'].withOpacity(0.05),
-                data['color'].withOpacity(0.1),
+                data['color'].withValues(alpha: 0.05),
+                data['color'].withValues(alpha: 0.1),
               ],
             ),
             borderRadius: BorderRadius.circular(16),
@@ -219,7 +218,7 @@ class _CropAnalysisPageState extends State<CropAnalysisPage> {
                         Container(
                           padding: EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: data['color'].withOpacity(0.2),
+                            color: data['color'].withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(data['icon'], color: data['color'], size: 20),
@@ -372,9 +371,9 @@ class _CropAnalysisPageState extends State<CropAnalysisPage> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: color.withOpacity(0.3)),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
           ),
           child: Column(
             children: [
@@ -409,7 +408,7 @@ class _CropAnalysisPageState extends State<CropAnalysisPage> {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 2,
             offset: Offset(0, 1),
           ),

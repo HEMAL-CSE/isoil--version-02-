@@ -186,7 +186,7 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: Color(0xFF4CAF50).withOpacity(0.1),
+                          color: Color(0xFF4CAF50).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(40),
                         ),
                         child: Icon(
@@ -410,7 +410,7 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
                           }
                         });
                       },
-                      selectedColor: Color(0xFF4CAF50).withOpacity(0.2),
+                      selectedColor: Color(0xFF4CAF50).withValues(alpha: 0.2),
                       checkmarkColor: Color(0xFF4CAF50),
                       backgroundColor: Colors.white,
                       side: BorderSide(color: Colors.grey[300]!),
@@ -428,10 +428,10 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
                   Container(
                     padding: EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Color(0xFF4CAF50).withOpacity(0.1),
+                      color: Color(0xFF4CAF50).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Color(0xFF4CAF50).withOpacity(0.3),
+                        color: Color(0xFF4CAF50).withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -516,10 +516,10 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
                 Container(
                   padding: EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Color(0xFF4CAF50).withOpacity(0.1),
+                    color: Color(0xFF4CAF50).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Color(0xFF4CAF50).withOpacity(0.3),
+                      color: Color(0xFF4CAF50).withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
