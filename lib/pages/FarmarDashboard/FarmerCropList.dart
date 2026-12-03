@@ -118,7 +118,7 @@
 // // //                 border: Border.all(color: Colors.green.shade300, width: 1.3),
 // // //                 boxShadow: [
 // // //                   BoxShadow(
-// // //                     color: Colors.green.withValues(alpha: 0.15),
+// // //                     color: Colors.green.withOpacity(0.15),
 // // //                     blurRadius: 6,
 // // //                     offset: const Offset(2, 4),
 // // //                   ),
@@ -296,7 +296,7 @@
 // // //                   border: Border.all(color: Colors.green.shade300),
 // // //                   boxShadow: [
 // // //                     BoxShadow(
-// // //                       color: Colors.green.withValues(alpha: 0.15),
+// // //                       color: Colors.green.withOpacity(0.15),
 // // //                       blurRadius: 6,
 // // //                       offset: const Offset(2, 4),
 // // //                     ),
@@ -728,7 +728,7 @@
 // //                     color: Colors.green.shade300, width: 1.3),
 // //                 boxShadow: [
 // //                   BoxShadow(
-// //                     color: Colors.green.withValues(alpha: 0.15),
+// //                     color: Colors.green.withOpacity(0.15),
 // //                     blurRadius: 6,
 // //                     offset: const Offset(2, 4),
 // //                   ),
@@ -1031,7 +1031,7 @@
 // //                   border: Border.all(color: Colors.green.shade300),
 // //                   boxShadow: [
 // //                     BoxShadow(
-// //                       color: Colors.green.withValues(alpha: 0.15),
+// //                       color: Colors.green.withOpacity(0.15),
 // //                       blurRadius: 6,
 // //                       offset: const Offset(2, 4),
 // //                     ),
@@ -1490,7 +1490,7 @@
 //                     color: Colors.green.shade300, width: 1.3),
 //                 boxShadow: [
 //                   BoxShadow(
-//                     color: Colors.green.withValues(alpha: 0.15),
+//                     color: Colors.green.withOpacity(0.15),
 //                     blurRadius: 6,
 //                     offset: const Offset(2, 4),
 //                   ),
@@ -1854,7 +1854,7 @@
 //                   border: Border.all(color: Colors.green.shade300),
 //                   boxShadow: [
 //                     BoxShadow(
-//                       color: Colors.green.withValues(alpha: 0.15),
+//                       color: Colors.green.withOpacity(0.15),
 //                       blurRadius: 6,
 //                       offset: const Offset(2, 4),
 //                     ),
@@ -2240,6 +2240,7 @@ class _FarmercroplistState extends State<Farmercroplist> {
           final isExpanded = expandedItems.contains(index);
           final hasImages = (item['imageUrls'] ?? []).isNotEmpty;
           final reportId = item['id'];
+          final farmerName = item['farmerName'] ?? 'অজানা কৃষক';
           final title = item['title'] ?? 'রোগের রিপোর্ট';
           final description = item['description'] ?? 'কোন বিবরণ নেই';
           final reportDate = item['reportDate'] != null
@@ -2270,7 +2271,7 @@ class _FarmercroplistState extends State<Farmercroplist> {
                     color: Colors.green.shade300, width: 1.3),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.green.withValues(alpha: 0.15),
+                    color: Colors.green.withOpacity(0.15),
                     blurRadius: 6,
                     offset: const Offset(2, 4),
                   ),

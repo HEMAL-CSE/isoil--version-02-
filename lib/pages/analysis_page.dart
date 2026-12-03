@@ -127,9 +127,9 @@ class _AnalysisPageState extends State<AnalysisPage> {
 
   // Function to launch website
   void _launchFRSWebsite() async {
-    final Uri url = Uri.parse('http://www.frs-bd.com/');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+    const url = 'http://www.frs-bd.com/';
+    if (await canLaunch(url)) {
+      await launch(url);
     } else {
       throw 'Could not launch $url';
     }
@@ -280,7 +280,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.green.withValues(alpha: 0.3),
+                          color: Colors.green.withOpacity(0.3),
                           blurRadius: 6,
                           offset: Offset(0, 4),
                         ),
@@ -320,7 +320,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.blue.withValues(alpha: 0.3),
+                          color: Colors.blue.withOpacity(0.3),
                           blurRadius: 6,
                           offset: Offset(0, 4),
                         ),
@@ -368,7 +368,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.orange.withValues(alpha: 0.3),
+                          color: Colors.orange.withOpacity(0.3),
                           blurRadius: 6,
                           offset: Offset(0, 4),
                         ),
@@ -408,7 +408,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.purple.withValues(alpha: 0.3),
+                          color: Colors.purple.withOpacity(0.3),
                           blurRadius: 6,
                           offset: Offset(0, 4),
                         ),
@@ -445,7 +445,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.1),
+                color: Colors.grey.withOpacity(0.1),
                 blurRadius: 3,
                 offset: Offset(0, 2),
               ),
@@ -472,7 +472,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -485,7 +485,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: analysis['color'].withValues(alpha: 0.1),
+              color: analysis['color'].withOpacity(0.1),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -497,7 +497,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: analysis['color'].withValues(alpha: 0.2),
+                    color: analysis['color'].withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(analysis['icon'], color: analysis['color']),
@@ -525,7 +525,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: analysis['color'].withValues(alpha: 0.1),
+                    color: analysis['color'].withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -618,7 +618,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         Container(
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
+            color: color.withOpacity(0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, size: 20, color: color),
@@ -719,7 +719,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -733,7 +733,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
             height: 120,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: recommendation['color'].withValues(alpha: 0.1),
+              color: recommendation['color'].withOpacity(0.1),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -769,8 +769,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
                                 horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: recommendation['priority'] == 'জরুরি'
-                                  ? Colors.red.withValues(alpha: 0.1)
-                                  : Color(0xFFFF9800).withValues(alpha: 0.1),
+                                  ? Colors.red.withOpacity(0.1)
+                                  : Color(0xFFFF9800).withOpacity(0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -836,7 +836,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -849,7 +849,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: preparation['color'].withValues(alpha: 0.1),
+              color: preparation['color'].withOpacity(0.1),
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),
@@ -861,7 +861,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: preparation['color'].withValues(alpha: 0.2),
+                    color: preparation['color'].withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(preparation['icon'],
@@ -1048,7 +1048,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             blurRadius: 5,
             offset: Offset(0, 3),
           ),
@@ -1072,8 +1072,8 @@ class _AnalysisPageState extends State<AnalysisPage> {
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: analysis['riskLevel'] == 'নিম্ন'
-                      ? Colors.green.withValues(alpha: 0.1)
-                      : Colors.orange.withValues(alpha: 0.1),
+                      ? Colors.green.withOpacity(0.1)
+                      : Colors.orange.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -1195,7 +1195,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.1),
+                color: Colors.grey.withOpacity(0.1),
                 blurRadius: 5,
                 offset: Offset(0, 3),
               ),
@@ -1232,7 +1232,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
         margin: EdgeInsets.all(4),
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withOpacity(0.1),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
@@ -1278,7 +1278,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.1),
+                color: Colors.grey.withOpacity(0.1),
                 blurRadius: 5,
                 offset: Offset(0, 3),
               ),
@@ -1323,7 +1323,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.1),
+                color: Colors.grey.withOpacity(0.1),
                 blurRadius: 5,
                 offset: Offset(0, 3),
               ),

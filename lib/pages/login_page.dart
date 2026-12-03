@@ -1,13 +1,7 @@
-import 'dart:convert';
-
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:http/http.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
-import 'package:krishimanage/services/notification_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:krishimanage/services/auth_api_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -25,7 +19,6 @@ class _LoginPageState extends State<LoginPage> {
   String _selectedUserType = 'select';
   bool _isPasswordVisible = false;
   bool _isLoading = false;
-  int _otpResendTimer = 30;
 
   final List<String> _userTypes = ['select','farmer', 'supervisor', 'admin'];
 
@@ -46,270 +39,98 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _startOtpTimer();
   }
 
-  void _startOtpTimer() {
-    Future.delayed(Duration(seconds: 1), () {
-      if (mounted) {
-        setState(() {
-          if (_otpResendTimer > 0) {
-            _otpResendTimer--;
-            _startOtpTimer();
-          }
-        });
-      }
+  Future<void> loginUser() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
     });
-  }
 
-  Map<String, dynamic> decodeJwtToken(String token) {
-    // Check if the token is valid
     try {
-      // Decode the JWT token
-      Map<String, dynamic> decodedToken = JwtDecoder.decode(token);
-
-      // Return the decoded token claims
-      return decodedToken;
-    } catch (e) {
-      print("Error decoding token: $e");
-    }
-
-    return {};
-  }
-
-  Future<bool> checkUserApproval(String role, String userId) async {
-    try {
-      if (role == 'farmer') {
-        final response = await get(
-          Uri.parse('http://68.178.163.174:8080/farmer/user/$userId'),
-        );
-
-        if (response.statusCode == 200) {
-          final farmerData = json.decode(response.body);
-          return farmerData['approved'] == true;
-        }
-      } else if (role == 'adviser') {
-        final response = await get(
-          Uri.parse('http://68.178.163.174:8080/adviser/user/$userId'),
-        );
-
-        if (response.statusCode == 200) {
-          final adviserData = json.decode(response.body);
-          return adviserData['approved'] == true;
-        }
-      }
-      return false;
-    } catch (e) {
-      print("Error checking approval status: $e");
-      return false;
-    }
-  }
-
-  Future<void> checkAndUpdateFCMToken(String userId) async {
-    try {
-      // Get current FCM token from NotificationService
-      String? currentFcmToken = NotificationService.fcmToken;
-
-      if (currentFcmToken == null) {
-        // Try to get token from Firebase directly
-        currentFcmToken = await FirebaseMessaging.instance.getToken();
-      }
-
-      if (currentFcmToken == null) {
-        print('⚠️ FCM token is null, skipping update');
-        return;
-      }
-
-      // Get user data from server to check current FCM token
-      final userResponse = await get(
-        Uri.parse('http://68.178.163.174:8080/user/$userId'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      final authData = await AuthApiService.login(
+        identifier: _phoneController.text.trim(),
+        password: _passwordController.text,
       );
 
-      if (userResponse.statusCode == 200) {
-        final userData = json.decode(userResponse.body);
-        final String? serverFcmToken = userData['fcmToken'];
-
-        print('🔍 Server FCM Token: $serverFcmToken');
-        print('📱 Current FCM Token: $currentFcmToken');
-
-        // Check if tokens are different or server token is null
-        if (serverFcmToken != currentFcmToken) {
-          print('🔄 Updating FCM token on server...');
-
-          // Prepare update data
-          final Map<String, dynamic> updateData = {
-            'fcmToken': currentFcmToken,
-          };
-
-          // Update FCM token on server using PUT method
-          final updateResponse = await put(
-            Uri.parse('http://68.178.163.174:8080/user/$userId/fcm-token'),
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(updateData),
-          );
-
-          if (updateResponse.statusCode == 200) {
-            print('✅ FCM token updated successfully on server');
-
-            // Also save to SharedPreferences for consistency
-            SharedPreferences prefs = await SharedPreferences.getInstance();
-            await prefs.setString('fcm_token', currentFcmToken);
-
-            Fluttertoast.showToast(
-              msg: "Device registered successfully",
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-            );
-          } else {
-            print('❌ Failed to update FCM token: ${updateResponse.statusCode}');
-            print('Response: ${updateResponse.body}');
-          }
-        } else {
-          print('✅ FCM token is already up to date');
-        }
-      } else {
-        print('❌ Failed to fetch user data: ${userResponse.statusCode}');
-      }
-    } catch (e) {
-      print('❌ Error in checkAndUpdateFCMToken: $e');
-    }
-  }
-
-// Update the loginUser function to include FCM token check
-  Future<void> loginUser() async {
-    // Check if the phone number and password fields are not empty
-    if (_phoneController.text.isNotEmpty && _passwordController.text.isNotEmpty) {
+      if (!mounted) return;
       setState(() {
-        _isLoading = true;
+        _isLoading = false;
       });
 
-      final Map<String, dynamic> loginData = {
-        'userCode': _phoneController.text,
-        'password': _passwordController.text,
-      };
-
-      try {
-        final response = await post(
-          Uri.parse('http://68.178.163.174:8080/user/login'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(loginData),
-        );
-
-        setState(() {
-          _isLoading = false;
-        });
-
-        if (response.statusCode == 200) {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setString('token', response.body);
-
-          Map decodedToken = decodeJwtToken(response.body);
-          String role = decodedToken['role'];
-          String user_id = decodedToken['user_id'];
-
-          // Check and update FCM token
-          await checkAndUpdateFCMToken(user_id);
-
-          if(role == 'farmer'){
-            bool isApproved = await checkUserApproval(role, user_id);
-            if (!isApproved && role != 'admin') {
-              Fluttertoast.showToast(
-                msg: "Your account is pending approval. Please wait for admin approval.",
-                toastLength: Toast.LENGTH_LONG,
-                gravity: ToastGravity.BOTTOM,
-                backgroundColor: Colors.orange,
-                textColor: Colors.white,
-              );
-              return;
-            }
-
-            Fluttertoast.showToast(
-              msg: "Login Successful",
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              backgroundColor: Colors.green,
-              textColor: Colors.white,
-            );
-
-            var url  = Uri.parse('http://68.178.163.174:8080/farmer/user/${user_id}');
-            Response res2 = await get(url);
-            var resBody = jsonDecode(res2.body);
-
-            await prefs.setString('farmer_id', resBody['id'].toString());
-            await prefs.setString('user_id', user_id.toString());
-            Navigator.pushReplacementNamed(context, '/');
-          } else if(role == 'adviser'){
-            bool isApproved = await checkUserApproval(role, user_id);
-            if (!isApproved && role != 'admin') {
-              Fluttertoast.showToast(
-                msg: "Your account is pending approval. Please wait for admin approval.",
-                toastLength: Toast.LENGTH_LONG,
-                gravity: ToastGravity.BOTTOM,
-                backgroundColor: Colors.orange,
-                textColor: Colors.white,
-              );
-              return;
-            }
-
-            Fluttertoast.showToast(
-              msg: "Login Successful",
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              backgroundColor: Colors.green,
-              textColor: Colors.white,
-            );
-
-            var url  = Uri.parse('http://68.178.163.174:8080/adviser/user/${user_id}');
-            Response res2 = await get(url);
-            var resBody = jsonDecode(res2.body);
-
-            await prefs.setString('adviser_id', resBody['id'].toString());
-            await prefs.setString('user_id', user_id.toString());
-            Navigator.pushReplacementNamed(context, '/agricultureofficer');
-          } else if(role == 'admin'){
-            Fluttertoast.showToast(
-              msg: "Login Successful",
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              backgroundColor: Colors.green,
-              textColor: Colors.white,
-            );
-
-            await prefs.setString('user_id', user_id.toString());
-            Navigator.pushReplacementNamed(context, '/admindashboard');
-          }
-        } else {
-          Fluttertoast.showToast(
-            msg: "Invalid credentials",
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-          );
-        }
-      } catch (e) {
-        setState(() {
-          _isLoading = false;
-        });
+      final user = authData['user'];
+      if (user is! Map<String, dynamic>) {
         Fluttertoast.showToast(
-          msg: "An error occurred: $e",
+          msg: "সার্ভার থেকে ব্যবহারকারীর তথ্য পাওয়া যায়নি।",
           toastLength: Toast.LENGTH_LONG,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: Colors.red,
           textColor: Colors.white,
         );
+        return;
       }
-    } else {
+
+      final role = user['role']?.toString().toUpperCase() ?? '';
+      final isApproved = user['approved'] == true;
+
+      if (!isApproved && role != 'ADMIN') {
+        await AuthApiService.clearSession();
+        Fluttertoast.showToast(
+          msg:
+              "আপনার অ্যাকাউন্টটি এখনো অনুমোদিত হয়নি। অনুগ্রহ করে অ্যাডমিনের অনুমোদনের জন্য অপেক্ষা করুন।",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.orange,
+          textColor: Colors.white,
+        );
+        return;
+      }
+
+      await AuthApiService.saveSession(authData);
+
       Fluttertoast.showToast(
-        msg: "Please enter both user code and password",
+        msg: "লগইন সফল হয়েছে!",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.orange,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+      );
+
+      if (!mounted) return;
+      if (role == 'FARMER') {
+        Navigator.pushReplacementNamed(context, '/');
+      } else if (role == 'ADVISER') {
+        Navigator.pushReplacementNamed(context, '/agricultureofficer');
+      } else if (role == 'ADMIN') {
+        Navigator.pushReplacementNamed(context, '/admindashboard');
+      } else {
+        Navigator.pushReplacementNamed(context, '/');
+      }
+    } on AuthApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: e.toString(),
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: "নেটওয়ার্ক ত্রুটি: $e",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
         textColor: Colors.white,
       );
     }
@@ -414,8 +235,6 @@ class _LoginPageState extends State<LoginPage> {
                             onChanged: (String? value) {
                               setState(() {
                                 _selectedUserType = value!;
-                                _otpResendTimer = 30;
-                                _startOtpTimer();
                               });
                             },
                             validator: (value) {
@@ -429,27 +248,30 @@ class _LoginPageState extends State<LoginPage> {
 
                         SizedBox(height: 24),
 
-                        // Phone Number
-                        _buildSectionTitle('ইউজার কোড'),
+                        // Identifier (Email or Phone Number)
+                        _buildSectionTitle('ইমেইল বা মোবাইল নম্বর'),
                         SizedBox(height: 16),
 
                         _buildTextField(
                           controller: _phoneController,
-                          label: 'ইউজার কোড',
-                          hint: ' ইউজার কোড দিন',
-                          icon: Icons.phone,
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(11),
-                          ],
+                          label: 'ইমেইল বা মোবাইল নম্বর',
+                          hint: 'example@email.com অথবা 017XXXXXXXX',
+                          icon: Icons.person_outline,
+                          keyboardType: TextInputType.emailAddress,
                           validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'ইউজার কোড প্রয়োজন';
+                            final trimmed = value?.trim() ?? '';
+                            if (trimmed.isEmpty) {
+                              return 'ইমেইল বা মোবাইল নম্বর প্রয়োজন';
                             }
-                            // if (value.length < 11) {
-                            //   return 'সঠিক ফোন নম্বর লিখুন';
-                            // }
+                            if (trimmed.contains('@')) {
+                              if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$')
+                                  .hasMatch(trimmed)) {
+                                return 'সঠিক ইমেইল লিখুন';
+                              }
+                            } else if (!RegExp(r'^[+]?[0-9]{7,15}$')
+                                .hasMatch(trimmed)) {
+                              return 'সঠিক মোবাইল নম্বর বা ইমেইল লিখুন';
+                            }
                             return null;
                           },
                         ),

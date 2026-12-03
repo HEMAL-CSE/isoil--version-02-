@@ -263,7 +263,7 @@ class _AddCropPageState extends State<AddCropPage> {
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: Color(0xFF4CAF50).withValues(alpha: 0.1),
+                          color: Color(0xFF4CAF50).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(40),
                         ),
                         child: Icon(
@@ -555,7 +555,7 @@ class _AddCropPageState extends State<AddCropPage> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.grey.withValues(alpha: 0.06),
+                                color: Colors.grey.withOpacity(0.06),
                                 spreadRadius: 1,
                                 blurRadius: 2,
                                 offset: const Offset(0, 1),
@@ -739,8 +739,12 @@ class _AddCropPageState extends State<AddCropPage> {
     String? Function(String?)? validator,
   }) {
     return DropdownButtonFormField<String>(
+
       initialValue: value,
       hint: Text("$label নির্বাচন করুন"),   // ⭐ Placeholder here
+
+      value: value,
+      // hint: Text("$label নির্বাচন করুন"),
       items: items.map((String item) {
         return DropdownMenuItem<String>(
           value: item,

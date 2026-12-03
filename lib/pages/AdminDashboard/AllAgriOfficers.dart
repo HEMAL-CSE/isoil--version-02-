@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:krishimanage/services/admin_api_service.dart';
 
 class AllAdvisersPage extends StatefulWidget {
-  const AllAdvisersPage({Key? key}) : super(key: key);
+  const AllAdvisersPage({super.key});
 
   @override
-  _AllAdvisersPageState createState() => _AllAdvisersPageState();
+  State<AllAdvisersPage> createState() => _AllAdvisersPageState();
 }
 
 class _AllAdvisersPageState extends State<AllAdvisersPage> {
-  List<dynamic> advisers = [];
+  List<Map<String, dynamic>> advisers = [];
   bool isLoading = true;
   String errorMessage = '';
 
@@ -27,26 +26,20 @@ class _AllAdvisersPageState extends State<AllAdvisersPage> {
         errorMessage = '';
       });
 
-      final response = await http.get(
-        Uri.parse('http://68.178.163.174:8080/adviser/approved'),
-        headers: {'Content-Type': 'application/json'},
+      final data = await AdminApiService.getUsers(
+        role: 'ADVISER',
+        approved: true,
       );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        setState(() {
-          advisers = data is List ? data : [];
-          isLoading = false;
-        });
-      } else {
-        setState(() {
-          errorMessage = 'ডেটা লোড করতে সমস্যা হয়েছে (স্ট্যাটাস: ${response.statusCode})';
-          isLoading = false;
-        });
-      }
-    } catch (e) {
+      if (!mounted) return;
       setState(() {
-        errorMessage = 'নেটওয়ার্ক ত্রুটি: $e';
+        advisers = data;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        errorMessage = 'ত্রুটি: $e';
         isLoading = false;
       });
     }
@@ -181,7 +174,9 @@ class _AllAdvisersPageState extends State<AllAdvisersPage> {
               children: [
                 Expanded(
                   child: Text(
-                    adviser['username']?.toString() ?? 'নাম নেই',
+                    adviser['name']?.toString() ??
+                        adviser['username']?.toString() ??
+                        'নাম নেই',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -209,12 +204,10 @@ class _AllAdvisersPageState extends State<AllAdvisersPage> {
             SizedBox(height: 12),
             _buildInfoRow(Icons.email, 'ইমেইল:', adviser['email']?.toString() ?? 'নেই'),
             _buildInfoRow(Icons.phone, 'মোবাইল:', adviser['phoneNumber']?.toString() ?? 'নেই'),
-            _buildInfoRow(Icons.school, 'ডিগ্রী:', adviser['degree']?.toString() ?? 'নেই'),
             _buildInfoRow(Icons.timelapse, 'অভিজ্ঞতা:', adviser['experience']?.toString() ?? '0'),
-            _buildInfoRow(Icons.explore, 'বিশেষজ্ঞতা:', adviser['expertize']?.toString() ?? 'নেই'),
-            _buildInfoRow(Icons.people, 'কৃষক সংখ্যা:', adviser['farmerNumber']?.toString() ?? '0'),
-            _buildInfoRow(Icons.business, 'সংস্থা:', adviser['orgName']?.toString() ?? 'নেই'),
-            _buildInfoRow(Icons.code, 'ইউজার কোড:', adviser['userCode']?.toString() ?? 'নেই'),
+            _buildInfoRow(Icons.explore, 'বিশেষজ্ঞতা:', adviser['specialization']?.toString() ?? 'নেই'),
+            _buildInfoRow(Icons.location_on, 'ঠিকানা:', adviser['address']?.toString() ?? 'নেই'),
+            _buildInfoRow(Icons.home_work, 'বর্তমান ঠিকানা:', adviser['presentAddress']?.toString() ?? 'নেই'),
           ],
         ),
       ),

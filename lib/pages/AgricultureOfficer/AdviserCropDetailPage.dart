@@ -706,7 +706,7 @@ class _AdviserCropDetailPageState extends State<AdviserCropDetailPage> {
                   border: Border(top: BorderSide(color: Colors.grey.shade300)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withValues(alpha: 0.2),
+                      color: Colors.grey.withOpacity(0.2),
                       blurRadius: 8,
                       offset: const Offset(0, -2),
                     ),

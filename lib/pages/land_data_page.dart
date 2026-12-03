@@ -368,7 +368,7 @@ class _LandDataPageState extends State<LandDataPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.1),
+                color: Colors.green.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -559,7 +559,7 @@ class _LandDataPageState extends State<LandDataPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.1),
+                      color: Colors.green.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text(
@@ -584,7 +584,7 @@ class _LandDataPageState extends State<LandDataPage> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF4CAF50).withValues(alpha: 0.08),
+                color: const Color(0xFF4CAF50).withOpacity(0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(
@@ -610,7 +610,7 @@ class _LandDataPageState extends State<LandDataPage> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.6),
+                      color: Colors.white.withOpacity(0.6),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: Colors.grey[300]!),
                     ),
@@ -715,9 +715,9 @@ class _LandDataPageState extends State<LandDataPage> {
                 margin: const EdgeInsets.only(top: 6),
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.08),
+                  color: Colors.orange.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.2)),
+                  border: Border.all(color: Colors.orange.withOpacity(0.2)),
                 ),
                 child: Row(
                   children: [

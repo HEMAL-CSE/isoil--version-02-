@@ -4,10 +4,12 @@ import '../models/land_model.dart';
 import '../models/crop_model.dart';
 import '../services/database_service.dart';
 import '../services/weather_service.dart';
+import '../services/notification_service.dart';
 
 class AppProvider extends ChangeNotifier {
   final DatabaseService _databaseService = DatabaseService();
   final WeatherService _weatherService = WeatherService();
+  final NotificationService _notificationService = NotificationService();
 
   User? _currentUser;
   List<Land> _lands = [];

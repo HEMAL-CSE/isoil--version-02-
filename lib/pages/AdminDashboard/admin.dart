@@ -1,9 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
+import 'package:krishimanage/services/admin_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:http/http.dart' as http;
 
 class AppColors {
   static const primary = Color(0xFF4CAF50);
@@ -149,57 +147,73 @@ class AdminDashboardPage extends StatelessWidget {
           ],
         ),
         SizedBox(height: 15),
-        GridView.count(
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          crossAxisSpacing: 15,
-          mainAxisSpacing: 15,
-          childAspectRatio: 1.2,
-          children: [
-            _buildDashboardCard(
-              title: 'মোট কৃষক',
-              count: '0', // Will be updated from API
-              icon: Icons.people,
-              color: Colors.green,
-              apiUrl: 'http://68.178.163.174:8080/farmer/',
-            ),
-            _buildDashboardCard(
-              title: 'মোট কৃষি পরামর্শক',
-              count: '0', // Will be updated from API
-              icon: Icons.agriculture,
-              color: Colors.blue,
-              apiUrl: 'http://68.178.163.174:8080/adviser/',
-            ),
-            _buildDashboardCard(
-              title: 'অনুমোদন প্রাপ্ত কৃষক',
-              count: '0', // Will be calculated
-              icon: Icons.verified_user,
-              color: Colors.orange,
-              apiUrl: 'http://68.178.163.174:8080/farmer/',
-            ),
-            _buildDashboardCard(
-              title: 'অনুমোদন প্রাপ্ত পরামর্শক',
-              count: '0', // Will be calculated
-              icon: Icons.verified,
-              color: Colors.purple,
-              apiUrl: 'http://68.178.163.174:8080/adviser/',
-            ),
-            _buildDashboardCard(
-              title: 'অনুমোদন প্রাপ্তি নাই (কৃষক)',
-              count: '0', // Will be updated from API
-              icon: Icons.pending_actions,
-              color: Colors.red,
-              apiUrl: 'http://68.178.163.174:8080/farmer/not_approved',
-            ),
-            _buildDashboardCard(
-              title: 'অনুমোদন প্রাপ্তি নাই (পরামর্শক)',
-              count: '0', // Will be updated from API
-              icon: Icons.pending,
-              color: Colors.amber,
-              apiUrl: 'http://68.178.163.174:8080/adviser/not_approved',
-            ),
-          ],
+        FutureBuilder<Map<String, dynamic>>(
+          future: AdminApiService.getAdminStats(),
+          builder: (context, snapshot) {
+            final stats = snapshot.data ?? {};
+            final isLoading =
+                snapshot.connectionState == ConnectionState.waiting;
+            final hasError = snapshot.hasError;
+
+            String statValue(String key) {
+              if (isLoading) return '...';
+              if (hasError) return 'Error';
+              return (stats[key] ?? 0).toString();
+            }
+
+            return GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              crossAxisSpacing: 15,
+              mainAxisSpacing: 15,
+              childAspectRatio: 1.2,
+              children: [
+                _buildDashboardCard(
+                  title: 'মোট কৃষক',
+                  count: statValue('totalFarmers'),
+                  icon: Icons.people,
+                  color: Colors.green,
+                  isLoading: isLoading,
+                ),
+                _buildDashboardCard(
+                  title: 'মোট কৃষি পরামর্শক',
+                  count: statValue('totalAdvisers'),
+                  icon: Icons.agriculture,
+                  color: Colors.blue,
+                  isLoading: isLoading,
+                ),
+                _buildDashboardCard(
+                  title: 'অনুমোদন প্রাপ্ত কৃষক',
+                  count: statValue('approvedFarmers'),
+                  icon: Icons.verified_user,
+                  color: Colors.orange,
+                  isLoading: isLoading,
+                ),
+                _buildDashboardCard(
+                  title: 'অনুমোদন প্রাপ্ত পরামর্শক',
+                  count: statValue('approvedAdvisers'),
+                  icon: Icons.verified,
+                  color: Colors.purple,
+                  isLoading: isLoading,
+                ),
+                _buildDashboardCard(
+                  title: 'অনুমোদন প্রাপ্তি নাই (কৃষক)',
+                  count: statValue('pendingFarmers'),
+                  icon: Icons.pending_actions,
+                  color: Colors.red,
+                  isLoading: isLoading,
+                ),
+                _buildDashboardCard(
+                  title: 'অনুমোদন প্রাপ্তি নাই (পরামর্শক)',
+                  count: statValue('pendingAdvisers'),
+                  icon: Icons.pending,
+                  color: Colors.amber,
+                  isLoading: isLoading,
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -210,138 +224,77 @@ class AdminDashboardPage extends StatelessWidget {
     required String count,
     required IconData icon,
     required Color color,
-    required String apiUrl,
+    bool isLoading = false,
   }) {
-    return FutureBuilder(
-      future: _fetchData(apiUrl),
-      builder: (context, snapshot) {
-        String displayCount = count;
-
-        print(snapshot.error);
-
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          displayCount = '...';
-        } else if (snapshot.hasError) {
-          displayCount = 'Error';
-        } else if (snapshot.hasData) {
-          // Extract count from API response
-          final data = snapshot.data!;
-          displayCount = data.length.toString();
-        }
-
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.1),
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: Offset(0, 3),
-              ),
-            ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withValues(alpha: 0.1),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: const Offset(0, 3),
           ),
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: 24,
-                        color: color,
-                      ),
-                    ),
-                    if (snapshot.connectionState == ConnectionState.waiting)
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(color),
-                        ),
-                      ),
-                  ],
-                ),
-                SizedBox(height: 12),
-                Text(
-                  displayCount,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 24,
                     color: color,
                   ),
                 ),
-                SizedBox(height: 4),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey[700],
+                if (isLoading)
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(color),
+                    ),
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
               ],
             ),
-          ),
-        );
-      },
+            const SizedBox(height: 12),
+            Text(
+              count,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey[700],
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
     );
-  }
-
-  Future<List<dynamic>> _fetchData(String apiUrl) async {
-    try {
-      final response = await http.get(
-        Uri.parse(apiUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          // Add any additional headers if needed (like authentication tokens)
-          // 'Authorization': 'Bearer your_token_here',
-        },
-      );
-
-      if (response.statusCode == 200) {
-        // Successfully got data from API
-        final responseData = jsonDecode(response.body);
-        // print(responseData);
-        // Return the parsed data
-        return responseData;
-      } else if (response.statusCode == 404) {
-        // Handle 404 - Not Found
-        throw Exception('API endpoint not found: $apiUrl');
-      } else if (response.statusCode == 401) {
-        // Handle 401 - Unauthorized
-        throw Exception('Authentication failed. Please check your credentials.');
-      } else if (response.statusCode == 500) {
-        // Handle 500 - Server Error
-        throw Exception('Server error. Please try again later.');
-      } else {
-        // Handle other status codes
-        throw Exception('Failed to load data. Status code: ${response.statusCode}');
-      }
-    } on http.ClientException catch (e) {
-      // Handle client-side errors (network issues, etc.)
-      throw Exception('Network error: ${e.message}');
-    } on FormatException catch (e) {
-      // Handle JSON parsing errors
-      throw Exception('Data format error: ${e.message}');
-    } catch (e) {
-      // Handle any other exceptions
-      throw Exception('Failed to fetch data: $e');
-    }
   }
 }
 

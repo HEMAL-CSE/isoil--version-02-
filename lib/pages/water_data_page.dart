@@ -53,7 +53,7 @@ class _WaterDataPageState extends State<WaterDataPage> {
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withValues(alpha: 0.1),
+                    color: Colors.grey.withOpacity(0.1),
                     spreadRadius: 1,
                     blurRadius: 3,
                     offset: Offset(0, 2),
@@ -151,7 +151,7 @@ class _WaterDataPageState extends State<WaterDataPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -197,7 +197,7 @@ class _WaterDataPageState extends State<WaterDataPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: Offset(0, 2),
@@ -215,7 +215,7 @@ class _WaterDataPageState extends State<WaterDataPage> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: water['color'].withValues(alpha: 0.1),
+                    color: water['color'].withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -350,7 +350,7 @@ class _WaterDataPageState extends State<WaterDataPage> {
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: _getIrrigationStatusColor(water['nextIrrigation']).withValues(alpha: 0.1),
+                          color: _getIrrigationStatusColor(water['nextIrrigation']).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(

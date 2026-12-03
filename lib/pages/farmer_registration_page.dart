@@ -1,8 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:http/http.dart';
+import 'package:krishimanage/services/auth_api_service.dart';
 
 class FarmerRegistrationPage extends StatefulWidget {
   @override
@@ -13,7 +11,6 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _userCode = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -52,96 +49,84 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
     'মরিচ'
   ];
 
-  void registerUser() async {
-    // Ensure the form is valid
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() {
-        _isLoading = true; // Show loading indicator while making the request
-      });
-
-      // Prepare the data to send in the body of the POST request
-      final Map<String, dynamic> userData = {
-        'name': _nameController.text,
-        'phoneNumber': _phoneController.text,
-        'userCode': _userCode.text,
-        'email': _emailController.text,
-        'password': _passwordController.text,
-        'address': _addressController.text,
-
-        // 'crops': _selectedCrops,
-        'role': 'farmer'
-      };
-
-      try {
-        // Send the POST request
-        final response = await post(
-          Uri.parse('http://68.178.163.174:8080/user/register'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(userData),
-        );
-
-        setState(() {
-          _isLoading = false;
-        });
-
-        if (response.statusCode == 200) {
-          // Show toast message if registration is successful
-          var resbody = jsonDecode(response.body);
-          print(resbody['id']);
-          final url2 = Uri.parse('http://68.178.163.174:8080/farmer/');
-          Map data2 = {
-            'landArea': _landAreaController.text,
-            'experience': _experienceController.text,
-            'latitude': _latitudeController.text,
-            'longitude': _longitudeController.text,
-            'groupName': _selectedGroup,
-            'userId': resbody['id'].toString()
-          };
-
-          Response res2 = await post(url2, headers: {'Content-Type': 'application/json'},
-            body: jsonEncode(data2),);
-
-          if(res2.statusCode == 200){
-            Fluttertoast.showToast(
-              msg: "Registration Successful",
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              timeInSecForIosWeb: 1,
-              backgroundColor: Colors.green,
-              textColor: Colors.white,
-              fontSize: 16.0,
-            );
-
-            Navigator.pushNamed(context, '/login');
-          }
-
-          // Navigate to login route
-
-        } else {
-          // If the server returns an error, show the error message
-          Fluttertoast.showToast(
-            msg: "Registration Failed: ${response.body}",
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-            timeInSecForIosWeb: 1,
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-            fontSize: 16.0,
-          );
-        }
-      } catch (e) {
-        setState(() {
-          _isLoading = false;
-        });
-        print(e);
-      }
-    } else {
+  Future<void> registerUser() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       Fluttertoast.showToast(
-        msg: "Please fill in all fields correctly.",
+        msg: "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
         backgroundColor: Colors.orange,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final payload = <String, dynamic>{
+      'name': _nameController.text.trim(),
+      'email': _emailController.text.trim(),
+      'phoneNumber': _phoneController.text.trim(),
+      'password': _passwordController.text,
+      'address': _addressController.text.trim(),
+      'role': 'FARMER',
+      'groupName': _selectedGroup,
+      'experience': _experienceController.text.trim(),
+    };
+
+    final landArea = double.tryParse(_landAreaController.text.trim());
+    if (landArea != null) payload['landArea'] = landArea;
+
+    final lat = double.tryParse(_latitudeController.text.trim());
+    if (lat != null) payload['latitude'] = lat;
+
+    final lng = double.tryParse(_longitudeController.text.trim());
+    if (lng != null) payload['longitude'] = lng;
+
+    try {
+      await AuthApiService.register(payload);
+
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+
+      Fluttertoast.showToast(
+        msg: "নিবন্ধন সফল হয়েছে! অনুগ্রহ করে লগইন করুন।",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+
+      Navigator.pushReplacementNamed(context, '/login');
+    } on AuthApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: e.toString(),
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: "নেটওয়ার্ক ত্রুটি: $e",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
         textColor: Colors.white,
         fontSize: 16.0,
       );
@@ -258,18 +243,21 @@ class _FarmerRegistrationPageState extends State<FarmerRegistrationPage> {
 
                 _buildTextField(
                   controller: _emailController,
-                  label: 'ইমেইল (ঐচ্ছিক)',
+                  label: 'ইমেইল',
                   hint: 'example@email.com',
                   icon: Icons.email,
                   keyboardType: TextInputType.emailAddress,
-                ),
-
-                _buildTextField(
-                  controller: _userCode,
-                  label: 'User Code',
-                  hint: '111',
-                  icon: Icons.email,
-                  keyboardType: TextInputType.phone,
+                  validator: (value) {
+                    final trimmed = value?.trim() ?? '';
+                    if (trimmed.isEmpty) {
+                      return 'ইমেইল প্রয়োজন';
+                    }
+                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$')
+                        .hasMatch(trimmed)) {
+                      return 'সঠিক ইমেইল লিখুন';
+                    }
+                    return null;
+                  },
                 ),
 
                 SizedBox(height: 16),

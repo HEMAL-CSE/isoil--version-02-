@@ -1,8 +1,6 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:http/http.dart';
+import 'package:krishimanage/services/auth_api_service.dart';
 
 class SupervisorRegistrationPage extends StatefulWidget {
   @override
@@ -12,7 +10,6 @@ class SupervisorRegistrationPage extends StatefulWidget {
 class _SupervisorRegistrationPageState extends State<SupervisorRegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _userCode = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -154,21 +151,6 @@ class _SupervisorRegistrationPageState extends State<SupervisorRegistrationPage>
                 ),
                 SizedBox(height: 16),
 
-                _buildTextField(
-                  controller: _userCode,
-                  label: 'User Code',
-                  hint: '222',
-                  icon: Icons.phone,
-                  keyboardType: TextInputType.phone,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'User Code Needed';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 16),
-                
                 _buildTextField(
                   controller: _emailController,
                   label: 'ইমেইল',
@@ -655,91 +637,81 @@ class _SupervisorRegistrationPageState extends State<SupervisorRegistrationPage>
     );
   }
 
-  void _handleRegistration() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      setState(() {
-        _isLoading = true; // Show loading indicator while making the request
-      });
-
-      // Prepare the data to send in the body of the POST request
-      final Map<String, dynamic> userData = {
-        'name': _nameController.text,
-        'phoneNumber': _phoneController.text,
-        'userCode': _userCode.text,
-        'email': _emailController.text,
-        'password': _passwordController.text,
-        'address': _addressController.text,
-        // 'crops': _selectedCrops,
-        'role': 'adviser'
-      };
-
-      try {
-        // Send the POST request
-        final response = await post(
-          Uri.parse('http://68.178.163.174:8080/user/register'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(userData),
-        );
-
-        setState(() {
-          _isLoading = false;
-        });
-
-        if (response.statusCode == 200) {
-          // Show toast message if registration is successful
-          var resbody = jsonDecode(response.body);
-          print(resbody['id']);
-          final url2 = Uri.parse('http://68.178.163.174:8080/adviser/');
-          Map data2 = {
-            'degree': _selectedQualification,
-            'experience': _experienceController.text,
-            'expertize': _qualificationController.text,
-            'farmerNumber': _maxFarmersController.text,
-            'orgName': _organizationController.text,
-            'userId': resbody['id'].toString()
-          };
-
-          Response res2 = await post(url2, headers: {'Content-Type': 'application/json'},
-            body: jsonEncode(data2),);
-
-          if(res2.statusCode == 200) {
-            Fluttertoast.showToast(
-              msg: "Registration Successful",
-              toastLength: Toast.LENGTH_SHORT,
-              gravity: ToastGravity.BOTTOM,
-              timeInSecForIosWeb: 1,
-              backgroundColor: Colors.green,
-              textColor: Colors.white,
-              fontSize: 16.0,
-            );
-          }
-
-            Navigator.pushNamed(context, '/login');
-        } else {
-          // If the server returns an error, show the error message
-          Fluttertoast.showToast(
-            msg: "Registration Failed: ${response.body}",
-            toastLength: Toast.LENGTH_LONG,
-            gravity: ToastGravity.BOTTOM,
-            timeInSecForIosWeb: 1,
-            backgroundColor: Colors.red,
-            textColor: Colors.white,
-            fontSize: 16.0,
-          );
-        }
-      } catch (e) {
-        setState(() {
-          _isLoading = false;
-        });
-        print(e);
-      }
-    } else {
+  Future<void> _handleRegistration() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       Fluttertoast.showToast(
-        msg: "Please fill in all fields correctly.",
+        msg: "অনুগ্রহ করে সব প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।",
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
         backgroundColor: Colors.orange,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final rawSpecialization =
+        '$_selectedQualification - ${_qualificationController.text.trim()}';
+    final specialization = rawSpecialization.length > 100
+        ? rawSpecialization.substring(0, 100)
+        : rawSpecialization;
+
+    final payload = <String, dynamic>{
+      'name': _nameController.text.trim(),
+      'email': _emailController.text.trim(),
+      'phoneNumber': _phoneController.text.trim(),
+      'password': _passwordController.text,
+      'address': _addressController.text.trim(),
+      'role': 'ADVISER',
+      'specialization': specialization,
+      'experience': _experienceController.text.trim(),
+    };
+
+    try {
+      await AuthApiService.register(payload);
+
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+
+      Fluttertoast.showToast(
+        msg: "নিবন্ধন সফল হয়েছে! অ্যাডমিন অনুমোদনের পর লগইন করুন।",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+
+      Navigator.pushReplacementNamed(context, '/login');
+    } on AuthApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: e.toString(),
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      Fluttertoast.showToast(
+        msg: "নেটওয়ার্ক ত্রুটি: $e",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
         textColor: Colors.white,
         fontSize: 16.0,
       );

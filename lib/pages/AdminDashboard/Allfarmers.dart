@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:krishimanage/services/admin_api_service.dart';
 
 class AllFarmersPage extends StatefulWidget {
-  const AllFarmersPage({Key? key}) : super(key: key);
+  const AllFarmersPage({super.key});
 
   @override
-  _AllFarmersPageState createState() => _AllFarmersPageState();
+  State<AllFarmersPage> createState() => _AllFarmersPageState();
 }
 
 class _AllFarmersPageState extends State<AllFarmersPage> {
-  List<dynamic> farmers = [];
+  List<Map<String, dynamic>> farmers = [];
   bool isLoading = true;
   String errorMessage = '';
 
@@ -20,37 +19,27 @@ class _AllFarmersPageState extends State<AllFarmersPage> {
     fetchFarmers();
   }
 
-  void fetchFarmers() async {
+  Future<void> fetchFarmers() async {
     try {
-
-      print('hello');
       setState(() {
         isLoading = true;
         errorMessage = '';
       });
 
-      final response = await http.get(
-        Uri.parse('http://68.178.163.174:8080/farmer/approved'),
-        // headers: {'Content-Type': 'application/json'},
+      final data = await AdminApiService.getUsers(
+        role: 'FARMER',
+        approved: true,
       );
 
-      print(response.statusCode);
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        setState(() {
-          farmers = data;
-          isLoading = false;
-        });
-      } else {
-        setState(() {
-          errorMessage = 'ডেটা লোড করতে সমস্যা হয়েছে (স্ট্যাটাস: ${response.statusCode})';
-          isLoading = false;
-        });
-      }
-    } catch (e) {
+      if (!mounted) return;
       setState(() {
-        errorMessage = 'নেটওয়ার্ক ত্রুটি: $e';
+        farmers = data;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        errorMessage = 'ত্রুটি: $e';
         isLoading = false;
       });
     }
@@ -187,7 +176,9 @@ class _AllFarmersPageState extends State<AllFarmersPage> {
               children: [
                 Expanded(
                   child: Text(
-                    farmer['username']?.toString() ?? 'নাম নেই',
+                    farmer['name']?.toString() ??
+                        farmer['username']?.toString() ??
+                        'নাম নেই',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -216,7 +207,7 @@ class _AllFarmersPageState extends State<AllFarmersPage> {
             _buildInfoRow(Icons.email, 'ইমেইল:', farmer['email']?.toString() ?? 'নেই'),
             _buildInfoRow(Icons.phone, 'মোবাইল:', farmer['phoneNumber']?.toString() ?? 'নেই'),
             _buildInfoRow(Icons.group, 'গ্রুপ:', farmer['groupName']?.toString() ?? 'নেই'),
-            _buildInfoRow(Icons.code, 'ইউজার কোড:', farmer['userCode']?.toString() ?? 'নেই'),
+            _buildInfoRow(Icons.location_on, 'ঠিকানা:', farmer['address']?.toString() ?? 'নেই'),
             _buildInfoRow(Icons.timelapse, 'অভিজ্ঞতা:', farmer['experience']?.toString() ?? '0'),
             _buildInfoRow(Icons.landscape, 'জমির পরিমাণ:', farmer['landArea']?.toString() ?? '0'),
           ],

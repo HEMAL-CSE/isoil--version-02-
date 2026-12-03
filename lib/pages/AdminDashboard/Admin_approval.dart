@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:krishimanage/services/admin_api_service.dart';
 
 class AdminApproval extends StatefulWidget {
   const AdminApproval({super.key});
@@ -22,34 +21,29 @@ class _AdminApprovalState extends State<AdminApproval> {
 
   Future<void> _fetchNotApprovedFarmers() async {
     try {
-      final response = await http.get(
-        Uri.parse('http://68.178.163.174:8080/farmer/not_approved'),
+      final responseData = await AdminApiService.getUsers(
+        role: 'FARMER',
+        approved: false,
       );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> responseData = json.decode(response.body);
-        print(responseData);
-        setState(() {
-          requests = responseData.map((farmer) {
-            return {
-              "id": farmer['id'],
-              "name": farmer['username'] ?? 'Unknown',
-              "address": farmer['address'] ?? 'Unknown',
-              "phone": farmer['phoneNumber'] ?? 'Unknown',
-              "land": farmer['landArea'] ?? 'Unknown',
-              "experience": farmer['experience'] ?? 'Unknown',
-
-              "user_code": farmer['userCode'] ?? 'Unknown',
-              "user_id": farmer['userId'],
-              "status": "Pending"
-            };
-          }).toList();
-          _isLoading = false;
-        });
-      } else {
-        throw Exception('Failed to load farmers');
-      }
+      if (!mounted) return;
+      setState(() {
+        requests = responseData.map((farmer) {
+          return {
+            "id": farmer['id'],
+            "name": farmer['name'] ?? farmer['username'] ?? 'Unknown',
+            "address": farmer['address'] ?? farmer['district'] ?? 'Unknown',
+            "phone": farmer['phoneNumber'] ?? 'Unknown',
+            "land": farmer['landArea'] ?? 'Unknown',
+            "experience": farmer['experience'] ?? 'Unknown',
+            "user_code": farmer['email'] ?? 'Unknown',
+            "user_id": farmer['id'],
+            "status": "Pending"
+          };
+        }).toList();
+        _isLoading = false;
+      });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
@@ -64,37 +58,39 @@ class _AdminApprovalState extends State<AdminApproval> {
   }
 
   Future<void> handleRequest(int index, bool approved) async {
-    final farmerId = requests[index]["id"];
+    final rawId = requests[index]["id"];
+    final int? farmerId = rawId is int ? rawId : int.tryParse(rawId.toString());
+    if (farmerId == null) return;
 
     try {
-      final response = await http.put(
-        Uri.parse('http://68.178.163.174:8080/farmer/approve/$farmerId'),
+      if (approved) {
+        await AdminApiService.approveUser(farmerId);
+      } else {
+        await AdminApiService.revokeUser(farmerId);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        requests[index]["status"] = approved ? "Approved" : "Rejected";
+      });
+
+      Fluttertoast.showToast(
+        msg: "${requests[index]["name"]} has been ${requests[index]["status"]}.",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: approved ? Colors.green : Colors.orange,
+        textColor: Colors.white,
       );
 
-      if (response.statusCode == 200) {
-        setState(() {
-          requests[index]["status"] = approved ? "Approved" : "Rejected";
-        });
-
-        Fluttertoast.showToast(
-          msg: "${requests[index]["name"]} has been ${requests[index]["status"]}.",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.green,
-          textColor: Colors.white,
-        );
-
-        // Remove approved/rejected farmer from list after a delay
-        if (approved) {
-          Future.delayed(Duration(seconds: 2), () {
-            setState(() {
-              requests.removeAt(index);
-            });
+      // Remove approved/rejected farmer from list after a delay
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!mounted) return;
+        if (index < requests.length && requests[index]["id"] == rawId) {
+          setState(() {
+            requests.removeAt(index);
           });
         }
-      } else {
-        throw Exception('Failed to update farmer status');
-      }
+      });
     } catch (e) {
       Fluttertoast.showToast(
         msg: "Error updating farmer: $e",

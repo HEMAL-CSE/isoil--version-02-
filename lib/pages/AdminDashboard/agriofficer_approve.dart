@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:krishimanage/services/admin_api_service.dart';
 
 class AgriOfficerApprove extends StatefulWidget {
   const AgriOfficerApprove({super.key});
@@ -22,35 +21,33 @@ class _AgriOfficerApproveState extends State<AgriOfficerApprove> {
 
   Future<void> _fetchNotApprovedAdvisers() async {
     try {
-      final response = await http.get(
-        Uri.parse('http://68.178.163.174:8080/adviser/not_approved'),
+      final responseData = await AdminApiService.getUsers(
+        role: 'ADVISER',
+        approved: false,
       );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> responseData = json.decode(response.body);
-        setState(() {
-          requests = responseData.map((adviser) {
-            return {
-              "id": adviser['id'],
-              "name": adviser['username'] ?? 'Unknown',
-              "designation": "Agriculture Officer",
-              "address": adviser['address'] ?? 'Unknown',
-              "phone": adviser['phoneNumber'] ?? 'Unknown',
-              "educational qualification": adviser['degree'] ?? 'Unknown',
-              "experience": adviser['experience'] ?? 'Unknown',
-              "job location": adviser['orgName'] ?? 'Unknown',
-              "total number farmar": adviser['farmerNumber'] ?? 'Unknown',
-              "user_code": adviser['userCode'] ?? 'Unknown',
-              "user_id": adviser['userId'],
-              "status": "Pending"
-            };
-          }).toList();
-          _isLoading = false;
-        });
-      } else {
-        throw Exception('Failed to load advisers');
-      }
+      if (!mounted) return;
+      setState(() {
+        requests = responseData.map((adviser) {
+          return {
+            "id": adviser['id'],
+            "name": adviser['name'] ?? adviser['username'] ?? 'Unknown',
+            "designation": "Agriculture Officer",
+            "address": adviser['address'] ?? adviser['district'] ?? 'Unknown',
+            "phone": adviser['phoneNumber'] ?? 'Unknown',
+            "educational qualification":
+                adviser['specialization'] ?? 'Unknown',
+            "experience": adviser['experience'] ?? 'Unknown',
+            "job location": adviser['presentAddress'] ?? 'Unknown',
+            "total number farmar": adviser['landArea'] ?? 'Unknown',
+            "user_code": adviser['email'] ?? 'Unknown',
+            "user_id": adviser['id'],
+            "status": "Pending"
+          };
+        }).toList();
+        _isLoading = false;
+      });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
@@ -65,37 +62,40 @@ class _AgriOfficerApproveState extends State<AgriOfficerApprove> {
   }
 
   Future<void> handleRequest(int index, bool approved) async {
-    final adviserId = requests[index]["id"];
+    final rawId = requests[index]["id"];
+    final int? adviserId =
+        rawId is int ? rawId : int.tryParse(rawId.toString());
+    if (adviserId == null) return;
 
     try {
-      final response = await http.put(
-        Uri.parse('http://68.178.163.174:8080/adviser/approve/$adviserId'),
+      if (approved) {
+        await AdminApiService.approveUser(adviserId);
+      } else {
+        await AdminApiService.revokeUser(adviserId);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        requests[index]["status"] = approved ? "Approved" : "Rejected";
+      });
+
+      Fluttertoast.showToast(
+        msg: "${requests[index]["name"]} has been ${requests[index]["status"]}.",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: approved ? Colors.green : Colors.orange,
+        textColor: Colors.white,
       );
 
-      if (response.statusCode == 200) {
-        setState(() {
-          requests[index]["status"] = approved ? "Approved" : "Rejected";
-        });
-
-        Fluttertoast.showToast(
-          msg: "${requests[index]["name"]} has been ${requests[index]["status"]}.",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.green,
-          textColor: Colors.white,
-        );
-
-        // Remove approved/rejected adviser from list after a delay
-        if (approved) {
-          Future.delayed(Duration(seconds: 2), () {
-            setState(() {
-              requests.removeAt(index);
-            });
+      // Remove approved/rejected adviser from list after a delay
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!mounted) return;
+        if (index < requests.length && requests[index]["id"] == rawId) {
+          setState(() {
+            requests.removeAt(index);
           });
         }
-      } else {
-        throw Exception('Failed to update adviser status');
-      }
+      });
     } catch (e) {
       Fluttertoast.showToast(
         msg: "Error updating adviser: $e",

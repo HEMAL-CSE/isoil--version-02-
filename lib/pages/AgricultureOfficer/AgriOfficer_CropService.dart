@@ -118,7 +118,7 @@
 // // //                 border: Border.all(color: Colors.green.shade300, width: 1.3),
 // // //                 boxShadow: [
 // // //                   BoxShadow(
-// // //                     color: Colors.green.withValues(alpha: 0.15),
+// // //                     color: Colors.green.withOpacity(0.15),
 // // //                     blurRadius: 6,
 // // //                     offset: const Offset(2, 4),
 // // //                   ),
@@ -296,7 +296,7 @@
 // // //                   border: Border.all(color: Colors.green.shade300),
 // // //                   boxShadow: [
 // // //                     BoxShadow(
-// // //                       color: Colors.green.withValues(alpha: 0.15),
+// // //                       color: Colors.green.withOpacity(0.15),
 // // //                       blurRadius: 6,
 // // //                       offset: const Offset(2, 4),
 // // //                     ),
@@ -728,7 +728,7 @@
 // //                     color: Colors.green.shade300, width: 1.3),
 // //                 boxShadow: [
 // //                   BoxShadow(
-// //                     color: Colors.green.withValues(alpha: 0.15),
+// //                     color: Colors.green.withOpacity(0.15),
 // //                     blurRadius: 6,
 // //                     offset: const Offset(2, 4),
 // //                   ),
@@ -1031,7 +1031,7 @@
 // //                   border: Border.all(color: Colors.green.shade300),
 // //                   boxShadow: [
 // //                     BoxShadow(
-// //                       color: Colors.green.withValues(alpha: 0.15),
+// //                       color: Colors.green.withOpacity(0.15),
 // //                       blurRadius: 6,
 // //                       offset: const Offset(2, 4),
 // //                     ),
@@ -1514,7 +1514,7 @@
 //                     color: Colors.green.shade300, width: 1.3),
 //                 boxShadow: [
 //                   BoxShadow(
-//                     color: Colors.green.withValues(alpha: 0.15),
+//                     color: Colors.green.withOpacity(0.15),
 //                     blurRadius: 6,
 //                     offset: const Offset(2, 4),
 //                   ),
@@ -1878,7 +1878,7 @@
 //                   border: Border.all(color: Colors.green.shade300),
 //                   boxShadow: [
 //                     BoxShadow(
-//                       color: Colors.green.withValues(alpha: 0.15),
+//                       color: Colors.green.withOpacity(0.15),
 //                       blurRadius: 6,
 //                       offset: const Offset(2, 4),
 //                     ),
@@ -2416,7 +2416,7 @@ class _AgriOfficer_CropServiceState extends State<AgriOfficer_CropService> {
                           color: Colors.green.shade300, width: 1.3),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.green.withValues(alpha: 0.15),
+                          color: Colors.green.withOpacity(0.15),
                           blurRadius: 6,
                           offset: const Offset(2, 4),
                         ),
@@ -2609,9 +2609,9 @@ class _AgriOfficer_CropServiceState extends State<AgriOfficer_CropService> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: color.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          border: Border.all(color: color.withOpacity(0.3)),
         ),
         child: Column(
           children: [

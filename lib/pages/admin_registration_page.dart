@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:krishimanage/services/auth_api_service.dart';
 
 class AdminRegistrationPage extends StatefulWidget {
   @override
@@ -528,29 +529,67 @@ class _AdminRegistrationPageState extends State<AdminRegistrationPage> {
     );
   }
 
-  void _handleRegistration() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-      
-      // Simulate API call
-      await Future.delayed(Duration(seconds: 2));
-      
+  Future<void> _handleRegistration() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final rawSpecialization =
+        '${_designationController.text.trim()} ($_selectedOrganization)';
+    final specialization = rawSpecialization.length > 100
+        ? rawSpecialization.substring(0, 100)
+        : rawSpecialization;
+
+    final payload = <String, dynamic>{
+      'name': _nameController.text.trim(),
+      'email': _emailController.text.trim(),
+      'phoneNumber': _phoneController.text.trim(),
+      'password': _passwordController.text,
+      'address': _addressController.text.trim(),
+      'role': 'ADMIN',
+      'specialization': specialization,
+    };
+
+    try {
+      await AuthApiService.register(payload);
+
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
-      
-      // Show success message
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('নিবন্ধন সফল হয়েছে!'),
+        const SnackBar(
+          content: Text('নিবন্ধন সফল হয়েছে! অনুগ্রহ করে লগইন করুন।'),
           backgroundColor: Color(0xFF9C27B0),
         ),
       );
-      
-      // Navigate to main app
-      Navigator.pushReplacementNamed(context, '/home');
+
+      Navigator.pushReplacementNamed(context, '/login');
+    } on AuthApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('নেটওয়ার্ক ত্রুটি: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 

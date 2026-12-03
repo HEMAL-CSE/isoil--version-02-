@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:http/http.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LandLocationPage extends StatefulWidget {
   @override
@@ -47,6 +48,11 @@ class _LandLocationPageState extends State<LandLocationPage> {
   ];
 
   void submitLandData() async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+
+
     if (_landNameController.text.isNotEmpty &&
         _landAreaController.text.isNotEmpty &&
         _latitudeController.text.isNotEmpty &&
@@ -201,7 +207,7 @@ class _LandLocationPageState extends State<LandLocationPage> {
                   width: 80,
                   height: 80,
                   decoration: BoxDecoration(
-                    color: Color(0xFF4CAF50).withValues(alpha: 0.1),
+                    color: Color(0xFF4CAF50).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(40),
                   ),
                   child: Icon(
@@ -541,7 +547,7 @@ class _LandLocationPageState extends State<LandLocationPage> {
       child: Container(
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.7),
+          color: Colors.black.withOpacity(0.7),
           borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
@@ -567,10 +573,10 @@ class _LandLocationPageState extends State<LandLocationPage> {
     Container(
     padding: EdgeInsets.all(16),
     decoration: BoxDecoration(
-    color: Color(0xFF4CAF50).withValues(alpha: 0.1),
+    color: Color(0xFF4CAF50).withOpacity(0.1),
     borderRadius: BorderRadius.circular(12),
     border: Border.all(
-    color: Color(0xFF4CAF50).withValues(alpha: 0.3),
+    color: Color(0xFF4CAF50).withOpacity(0.3),
     width: 1,
     ),
     ),
@@ -848,6 +854,42 @@ class _LandLocationPageState extends State<LandLocationPage> {
     });
   }
 
+  void _handleSave() async {
+    if (_formKey.currentState!.validate()) {
+      if (_landBoundary.length < 3) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('জমির সীমানা আঁকুন (কমপক্ষে ৩ বিন্দু)'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        _isLoading = true;
+      });
+
+      // Simulate API call
+      await Future.delayed(Duration(seconds: 2));
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('জমির তথ্য সফলভাবে সংরক্ষিত হয়েছে!'),
+          backgroundColor: Color(0xFF4CAF50),
+        ),
+      );
+
+      // Navigate back
+      Navigator.pop(context);
+    }
+  }
+
   @override
   void dispose() {
     _landNameController.dispose();
@@ -865,7 +907,7 @@ class MapGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.grey.withValues(alpha: 0.3)
+      ..color = Colors.grey.withOpacity(0.3)
       ..strokeWidth = 1;
 
     // Draw grid lines
@@ -897,7 +939,7 @@ class LandBoundaryPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final fillPaint = Paint()
-      ..color = (isDrawing ? Color(0xFF4CAF50) : Color(0xFF2196F3)).withValues(alpha: 0.2)
+      ..color = (isDrawing ? Color(0xFF4CAF50) : Color(0xFF2196F3)).withOpacity(0.2)
       ..style = PaintingStyle.fill;
 
     // Draw boundary lines

@@ -1,10 +1,9 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:krishimanage/services/admin_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AgriOfficerProfilePage extends StatefulWidget {
-  const AgriOfficerProfilePage({Key? key}) : super(key: key);
+  const AgriOfficerProfilePage({super.key});
 
   @override
   State<AgriOfficerProfilePage> createState() => _AgriOfficerProfilePageState();
@@ -23,37 +22,31 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
 
   Future<void> _fetchFarmerProfile() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final userId = prefs.getString('user_id');
-      print(userId);
-      if (userId == null) {
-        setState(() {
-          isLoading = false;
-          errorMessage = 'শেয়ার্ড প্রেফারেন্সে ইউজার আইডি পাওয়া যায়নি';
-        });
-        return;
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+      Map<String, dynamic> data = {};
+      try {
+        data = await AdminApiService.getMyProfile();
+      } catch (_) {
+        final prefs = await SharedPreferences.getInstance();
+        final userIdStr = prefs.getString('user_id');
+        final userId = userIdStr != null ? int.tryParse(userIdStr) : null;
+        if (userId != null) {
+          data = await AdminApiService.getUserById(userId);
+        } else {
+          rethrow;
+        }
       }
 
-      final response = await http.get(
-        Uri.parse('http://68.178.163.174:8080/adviser/user/$userId'),
-      );
-
-      print(response.statusCode);
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        print(data);
-        setState(() {
-          farmerData = data;
-          isLoading = false;
-        });
-      } else {
-        setState(() {
-          isLoading = false;
-          errorMessage = 'প্রোফাইল লোড করতে ব্যর্থ: ${response.statusCode}';
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        farmerData = data;
+        isLoading = false;
+      });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         isLoading = false;
         errorMessage = 'ত্রুটি: $e';
@@ -180,9 +173,15 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
               ],
             ),
             const SizedBox(height: 16),
-            _buildInfoRow('ব্যবহারকারীর নাম', farmerData!['username']?.toString() ?? 'নেই'),
+            _buildInfoRow(
+              'ব্যবহারকারীর নাম',
+              farmerData!['name']?.toString() ??
+                  farmerData!['username']?.toString() ??
+                  'নেই',
+            ),
             _buildInfoRow('ইমেইল', farmerData!['email']?.toString() ?? 'নেই'),
             _buildInfoRow('ফোন নম্বর', farmerData!['phoneNumber']?.toString() ?? 'নেই'),
+            _buildInfoRow('ভূমিকা', farmerData!['role']?.toString() ?? 'নেই'),
           ],
         ),
       ),
@@ -215,11 +214,11 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
               ],
             ),
             const SizedBox(height: 16),
-            _buildInfoRow('শিক্ষাগত যোগ্যতা', '${farmerData!['degree']?.toString() ?? 'নেই'}'),
+            _buildInfoRow('বিশেষজ্ঞতা ক্ষেত্র', farmerData!['specialization']?.toString() ?? 'নেই'),
             _buildInfoRow('অভিজ্ঞতা', '${farmerData!['experience']?.toString() ?? 'নেই'} বছর'),
-            _buildInfoRow('সংস্থা/কর্মস্থল', farmerData!['orgName']?.toString() ?? 'নেই'),
-            _buildInfoRow('বিশেষজ্ঞতা ক্ষেত্র', farmerData!['expertize']?.toString() ?? 'নেই'),
-            _buildInfoRow('বসর্বোচ্চ কৃষক সংখ্যা', farmerData!['farmerNumber']?.toString() ?? 'নেই'),
+            _buildInfoRow('ঠিকানা', farmerData!['address']?.toString() ?? 'নেই'),
+            _buildInfoRow('জেলা', farmerData!['district']?.toString() ?? 'নেই'),
+            _buildInfoRow('উপজেলা', farmerData!['upazila']?.toString() ?? 'নেই'),
           ],
         ),
       ),
