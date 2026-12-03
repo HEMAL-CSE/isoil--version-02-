@@ -588,3 +588,75 @@ class AdminNewsRequest {
     return map;
   }
 }
+
+
+class UpdateProfileRequest {
+  final String name;
+  final String? phoneNumber;
+  final String? address;
+  final String? experience;
+  final String? specialization;
+
+  const UpdateProfileRequest({
+    required this.name,
+    this.phoneNumber,
+    this.address,
+    this.experience,
+    this.specialization,
+  });
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{
+      'name': name.trim(),
+    };
+    void putIfNotEmpty(String key, String? value) {
+      if (value != null && value.trim().isNotEmpty) {
+        map[key] = value.trim();
+      }
+    }
+
+    putIfNotEmpty('phoneNumber', phoneNumber);
+    putIfNotEmpty('address', address);
+    putIfNotEmpty('experience', experience);
+    putIfNotEmpty('specialization', specialization);
+    return map;
+  }
+}
+
+class UpdateProfileDetailsRequest {
+  final String? nid;
+  final String? division;
+  final String? district;
+  final String? upazila;
+  final String? village;
+  final String? presentAddress;
+  final String? bloodGroup;
+
+  const UpdateProfileDetailsRequest({
+    this.nid,
+    this.division,
+    this.district,
+    this.upazila,
+    this.village,
+    this.presentAddress,
+    this.bloodGroup,
+  });
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    void putIfNotEmpty(String key, String? value) {
+      if (value != null && value.trim().isNotEmpty) {
+        map[key] = value.trim();
+      }
+    }
+
+    putIfNotEmpty('nid', nid);
+    putIfNotEmpty('division', division);
+    putIfNotEmpty('district', district);
+    putIfNotEmpty('upazila', upazila);
+    putIfNotEmpty('village', village);
+    putIfNotEmpty('presentAddress', presentAddress);
+    putIfNotEmpty('bloodGroup', bloodGroup);
+    return map;
+  }
+}

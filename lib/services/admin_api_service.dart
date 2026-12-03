@@ -428,6 +428,42 @@ class AdminApiService {
     return AdminUser.fromJson(data);
   }
 
+  /// PUT /api/users/me
+  static Future<AdminUser> updateMyProfile(
+    UpdateProfileRequest request,
+  ) async {
+    final headers = await _getHeaders();
+    final response = await _send(
+      () => http.put(
+        Uri.parse('$baseUrl/api/users/me'),
+        headers: headers,
+        body: jsonEncode(request.toJson()),
+      ),
+    );
+    final data = _unwrapResponse(response, '/api/users/me');
+    return AdminUser.fromJson(
+      data is Map<String, dynamic> ? data : <String, dynamic>{},
+    );
+  }
+
+  /// PUT /api/users/me/details
+  static Future<AdminUser> updateMyProfileDetails(
+    UpdateProfileDetailsRequest request,
+  ) async {
+    final headers = await _getHeaders();
+    final response = await _send(
+      () => http.put(
+        Uri.parse('$baseUrl/api/users/me/details'),
+        headers: headers,
+        body: jsonEncode(request.toJson()),
+      ),
+    );
+    final data = _unwrapResponse(response, '/api/users/me/details');
+    return AdminUser.fromJson(
+      data is Map<String, dynamic> ? data : <String, dynamic>{},
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // Raw Map/List Methods (Backward-Compatible with Existing Screens)
   // ---------------------------------------------------------------------------

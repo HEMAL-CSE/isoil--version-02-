@@ -11,6 +11,17 @@ class AdminNewsPage extends StatefulWidget {
 }
 
 class _AdminNewsPageState extends State<AdminNewsPage> {
+  static const List<String> _colorPalette = [
+    '#ffffff',
+    '#ffd54f',
+    '#ffcc80',
+    '#ffcdd2',
+    '#bbf7d0',
+    '#a5f3fc',
+    '#bfdbfe',
+    '#e9d5ff',
+  ];
+
   final TextEditingController _searchController = TextEditingController();
   List<AdminNewsItem> _allNews = [];
   List<AdminNewsItem> _filteredNews = [];
@@ -69,201 +80,24 @@ class _AdminNewsPageState extends State<AdminNewsPage> {
   }
 
   Future<void> _openNewsEditor({AdminNewsItem? existing}) async {
-    final formKey = GlobalKey<FormState>();
-    final catBnCtrl = TextEditingController(text: existing?.categoryBn ?? '');
-    final catEnCtrl = TextEditingController(text: existing?.categoryEn ?? '');
-    final textBnCtrl = TextEditingController(text: existing?.textBn ?? '');
-    final textEnCtrl = TextEditingController(text: existing?.textEn ?? '');
-    final colorCtrl = TextEditingController(text: existing?.color ?? '#198754');
-    final sortCtrl = TextEditingController(
-      text: (existing?.sortOrder ?? 0).toString(),
-    );
-    bool active = existing?.active ?? true;
-    bool submitting = false;
-
-    final saved = await showDialog<bool>(
+    final result = await showDialog<Object?>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(
-              existing == null ? 'নতুন সংবাদ যোগ করুন' : 'সংবাদ সম্পাদনা'),
-          content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SizedBox(
-              width: double.maxFinite,
-              child: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextFormField(
-                        controller: catBnCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'ক্যাটাগরি (বাংলা) *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'বাংলা ক্যাটাগরি প্রয়োজন'
-                            : null,
-                      ),
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: catEnCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Category (English) *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'English category required'
-                            : null,
-                      ),
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: textBnCtrl,
-                        maxLines: 2,
-                        decoration: const InputDecoration(
-                          labelText: 'সংবাদের লেখা (বাংলা) *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'বাংলা লেখা প্রয়োজন'
-                            : null,
-                      ),
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: textEnCtrl,
-                        maxLines: 2,
-                        decoration: const InputDecoration(
-                          labelText: 'News Text (English) *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'English text required'
-                            : null,
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              controller: colorCtrl,
-                              decoration: const InputDecoration(
-                                labelText: 'রং (#RRGGBB)',
-                                border: OutlineInputBorder(),
-                              ),
-                              validator: (v) {
-                                final s = v?.trim() ?? '';
-                                if (s.isNotEmpty &&
-                                    !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(s)) {
-                                  return '#RRGGBB দিন';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: TextFormField(
-                              controller: sortCtrl,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'ক্রম',
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('সক্রিয়'),
-                        value: active,
-                        onChanged: submitting
-                            ? null
-                            : (val) => setDialogState(() => active = val),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          actions: [
-            TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-              onPressed: submitting ? null : () => Navigator.pop(ctx, false),
-              child: const Text('বাতিল'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4CAF50),
-                foregroundColor: Colors.white,
-                minimumSize: const Size(90, 44),
-              ),
-              onPressed: submitting
-                  ? null
-                  : () async {
-                      if (!(formKey.currentState?.validate() ?? false)) return;
-                      setDialogState(() => submitting = true);
-                      final req = AdminNewsRequest(
-                        categoryBn: catBnCtrl.text.trim(),
-                        categoryEn: catEnCtrl.text.trim(),
-                        textBn: textBnCtrl.text.trim(),
-                        textEn: textEnCtrl.text.trim(),
-                        color: colorCtrl.text.trim(),
-                        sortOrder: int.tryParse(sortCtrl.text.trim()) ?? 0,
-                        active: active,
-                      );
-                      try {
-                        if (existing == null) {
-                          await AdminApiService.createNewsItem(req);
-                        } else {
-                          await AdminApiService.updateNewsItem(
-                              existing.id, req);
-                        }
-                        if (ctx.mounted) Navigator.pop(ctx, true);
-                      } catch (e) {
-                        setDialogState(() => submitting = false);
-                        if (ctx.mounted) {
-                          await handleAdminError(ctx, e);
-                        }
-                      }
-                    },
-              child: submitting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(existing == null ? 'যোগ করুন' : 'সংরক্ষণ'),
-            ),
-          ],
-        ),
+      builder: (_) => _NewsEditorDialog(
+        existing: existing,
+        colorPalette: _colorPalette,
       ),
     );
 
-    catBnCtrl.dispose();
-    catEnCtrl.dispose();
-    textBnCtrl.dispose();
-    textEnCtrl.dispose();
-    colorCtrl.dispose();
-    sortCtrl.dispose();
-
-    if (saved == true && mounted) {
+    if (!mounted) return;
+    if (result == true) {
       showAdminSnackBar(
         context,
         existing == null ? 'সংবাদ যোগ করা হয়েছে' : 'সংবাদ হালনাগাদ হয়েছে',
       );
       await _loadNews();
+    } else if (result is AdminApiException) {
+      await handleAdminError(context, result);
     }
   }
 
@@ -500,6 +334,277 @@ class _AdminNewsPageState extends State<AdminNewsPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+class _NewsEditorDialog extends StatefulWidget {
+  final AdminNewsItem? existing;
+  final List<String> colorPalette;
+
+  const _NewsEditorDialog({
+    required this.existing,
+    required this.colorPalette,
+  });
+
+  @override
+  State<_NewsEditorDialog> createState() => _NewsEditorDialogState();
+}
+
+class _NewsEditorDialogState extends State<_NewsEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _catBnCtrl;
+  late final TextEditingController _catEnCtrl;
+  late final TextEditingController _textBnCtrl;
+  late final TextEditingController _textEnCtrl;
+  late final TextEditingController _sortCtrl;
+  late String _selectedColor;
+  late bool _active;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existing;
+    _catBnCtrl = TextEditingController(text: existing?.categoryBn ?? '');
+    _catEnCtrl = TextEditingController(text: existing?.categoryEn ?? '');
+    _textBnCtrl = TextEditingController(text: existing?.textBn ?? '');
+    _textEnCtrl = TextEditingController(text: existing?.textEn ?? '');
+    _sortCtrl = TextEditingController(
+      text: (existing?.sortOrder ?? 0).toString(),
+    );
+    final existingColor = existing?.color?.trim().toLowerCase();
+    _selectedColor =
+        (existingColor != null && widget.colorPalette.contains(existingColor))
+            ? existingColor
+            : '#bbf7d0';
+    _active = existing?.active ?? true;
+  }
+
+  @override
+  void dispose() {
+    _catBnCtrl.dispose();
+    _catEnCtrl.dispose();
+    _textBnCtrl.dispose();
+    _textEnCtrl.dispose();
+    _sortCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _submitting = true);
+
+    final req = AdminNewsRequest(
+      categoryBn: _catBnCtrl.text.trim(),
+      categoryEn: _catEnCtrl.text.trim(),
+      textBn: _textBnCtrl.text.trim(),
+      textEn: _textEnCtrl.text.trim(),
+      color: _selectedColor,
+      sortOrder: int.tryParse(_sortCtrl.text.trim()) ?? 0,
+      active: _active,
+    );
+
+    try {
+      if (widget.existing == null) {
+        await AdminApiService.createNewsItem(req);
+      } else {
+        await AdminApiService.updateNewsItem(widget.existing!.id, req);
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      if (e is AdminApiException && e.isUnauthorized) {
+        Navigator.of(context).pop(e);
+        return;
+      }
+      setState(() => _submitting = false);
+      showAdminSnackBar(
+        context,
+        e is AdminApiException ? e.message : 'ত্রুটি: $e',
+        backgroundColor: Colors.red,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isEdit = widget.existing != null;
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Text(isEdit ? 'সংবাদ সম্পাদনা' : 'নতুন সংবাদ যোগ করুন'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: _catBnCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'ক্যাটাগরি (বাংলা) *',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'বাংলা ক্যাটাগরি প্রয়োজন'
+                        : null,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _catEnCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Category (English) *',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'English category required'
+                        : null,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _textBnCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'সংবাদের লেখা (বাংলা) *',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'বাংলা লেখা প্রয়োজন'
+                        : null,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _textEnCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'News Text (English) *',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'English text required'
+                        : null,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _sortCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'ক্রম',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'রং নির্বাচন করুন ($_selectedColor)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: widget.colorPalette.map((hex) {
+                        final isSelected = _selectedColor == hex;
+                        final colorValue = Color(
+                          int.parse('FF${hex.substring(1)}', radix: 16),
+                        );
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: _submitting
+                              ? null
+                              : () => setState(() => _selectedColor = hex),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: colorValue,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isSelected
+                                    ? const Color(0xFF1E8449)
+                                    : Colors.grey[400]!,
+                                width: isSelected ? 2.5 : 1,
+                              ),
+                              boxShadow: isSelected
+                                  ? [
+                                      BoxShadow(
+                                        color: const Color(0xFF1E8449)
+                                            .withValues(alpha: 0.25),
+                                        blurRadius: 6,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: isSelected
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 20,
+                                    color: Color(0xFF145A32),
+                                  )
+                                : null,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('সক্রিয়'),
+                    value: _active,
+                    onChanged: _submitting
+                        ? null
+                        : (val) => setState(() => _active = val),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      actions: [
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+          onPressed:
+              _submitting ? null : () => Navigator.of(context).pop(false),
+          child: const Text('বাতিল'),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF4CAF50),
+            foregroundColor: Colors.white,
+            minimumSize: const Size(90, 44),
+          ),
+          onPressed: _submitting ? null : _submit,
+          child: _submitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(isEdit ? 'সংরক্ষণ' : 'যোগ করুন'),
+        ),
+      ],
     );
   }
 }
