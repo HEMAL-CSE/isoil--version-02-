@@ -4,6 +4,10 @@ import 'package:krishimanage/pages/AdminDashboard/Admin_approval.dart';
 import 'package:krishimanage/pages/AdminDashboard/AllAgriOfficers.dart';
 import 'package:krishimanage/pages/AdminDashboard/Allfarmers.dart';
 import 'package:krishimanage/pages/AdminDashboard/admin.dart';
+import 'package:krishimanage/pages/AdminDashboard/admin_contact_messages_page.dart';
+import 'package:krishimanage/pages/AdminDashboard/admin_news_page.dart';
+import 'package:krishimanage/pages/AdminDashboard/admin_soil_nodes_page.dart';
+import 'package:krishimanage/pages/AdminDashboard/adminprofile.dart';
 import 'package:krishimanage/pages/AdminDashboard/agriofficer_approve.dart';
 import 'package:krishimanage/pages/AgricultureOfficer/AgricultureOfficer.dart';
 import 'package:krishimanage/pages/AgricultureOfficer/AgriOfficer_CropService.dart';
@@ -94,18 +98,19 @@ class FarmerApp extends StatelessWidget {
       //   AgriOfficer Dashboard
         '/officerdashboard': (context) => AgriOfficer_CropService(),
 
-        '/settings': (context) =>  SettingsPage(),
         '/farmer_crop_list': (context) => Farmercroplist(),
 
 
         // Admin Dashboard
         '/admindashboard': (context) => AdminPage(),
         '/adminapproval': (context) => AdminApproval(),
-
         '/allfarmers': (context) => AllFarmersPage(),
         '/alladvisers': (context) => AllAdvisersPage(),
-
         '/agriofficerapprove': (context) => AgriOfficerApprove(),
+        '/adminsoilnodes': (context) => const AdminSoilNodesPage(),
+        '/adminmessages': (context) => const AdminContactMessagesPage(),
+        '/adminnews': (context) => const AdminNewsPage(),
+        '/adminprofile': (context) => const AgriOfficerProfilePage(),
 
 
         '/predctionmodel': (context) => PredctionModel(),
@@ -115,10 +120,6 @@ class FarmerApp extends StatelessWidget {
         '/fertilizerananalysis': (context) => CropAnalysisPage(),
 
         '/crophealthstaus': (context) => CropStatusPage(),
-
-
-        '/agriofficerapprove': (context) => AgriOfficerApprove()
-
       },
       debugShowCheckedModeBanner: false,
     );

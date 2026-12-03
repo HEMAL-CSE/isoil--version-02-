@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:krishimanage/models/admin_models.dart';
+import 'package:krishimanage/pages/AdminDashboard/admin_ui_helpers.dart';
 import 'package:krishimanage/services/admin_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,31 +12,32 @@ class AgriOfficerProfilePage extends StatefulWidget {
 }
 
 class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
-  Map<String, dynamic>? farmerData;
-  bool isLoading = true;
-  String errorMessage = '';
+  AdminUser? _profile;
+  bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _fetchFarmerProfile();
+    _fetchProfile();
   }
 
-  Future<void> _fetchFarmerProfile() async {
+  Future<void> _fetchProfile() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
-      setState(() {
-        isLoading = true;
-        errorMessage = '';
-      });
-      Map<String, dynamic> data = {};
+      AdminUser data;
       try {
-        data = await AdminApiService.getMyProfile();
-      } catch (_) {
+        data = await AdminApiService.fetchMyProfile();
+      } catch (e) {
+        if (e is AdminApiException && e.isUnauthorized) rethrow;
         final prefs = await SharedPreferences.getInstance();
         final userIdStr = prefs.getString('user_id');
         final userId = userIdStr != null ? int.tryParse(userIdStr) : null;
         if (userId != null) {
-          data = await AdminApiService.getUserById(userId);
+          data = await AdminApiService.fetchUserById(userId);
         } else {
           rethrow;
         }
@@ -42,14 +45,18 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
 
       if (!mounted) return;
       setState(() {
-        farmerData = data;
-        isLoading = false;
+        _profile = data;
+        _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
+      if (e is AdminApiException && e.isUnauthorized) {
+        await handleAdminError(context, e);
+        return;
+      }
       setState(() {
-        isLoading = false;
-        errorMessage = 'ত্রুটি: $e';
+        _isLoading = false;
+        _errorMessage = e.toString();
       });
     }
   }
@@ -57,23 +64,27 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text('কৃষি পরামর্শক প্রোফাইল'),
+        title: const Text('অ্যাডমিন প্রোফাইল'),
         backgroundColor: Colors.green,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: (){
-              Navigator.pushNamed(context, '/settings');
-            },
+            onPressed: () => Navigator.pushNamed(context, '/settings'),
             tooltip: 'সেটিংস',
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => showAdminLogoutDialog(context),
+            tooltip: 'লগআউট',
           ),
         ],
       ),
-      body: _buildBody(),
+      body: SafeArea(child: _buildBody()),
       floatingActionButton: FloatingActionButton(
-        onPressed: _fetchFarmerProfile,
+        onPressed: _fetchProfile,
         backgroundColor: Colors.green,
         child: const Icon(Icons.refresh, color: Colors.white),
       ),
@@ -81,178 +92,209 @@ class _AgriOfficerProfilePageState extends State<AgriOfficerProfilePage> {
   }
 
   Widget _buildBody() {
-    if (isLoading) {
+    if (_isLoading) {
       return const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text(
-              'লোড হচ্ছে...',
-              style: TextStyle(fontSize: 16),
-            ),
+            Text('লোড হচ্ছে...', style: TextStyle(fontSize: 16)),
           ],
         ),
       );
     }
 
-    if (errorMessage.isNotEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              color: Colors.red,
-              size: 64,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              errorMessage,
-              style: const TextStyle(color: Colors.red, fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _fetchFarmerProfile,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('আবার চেষ্টা করুন'),
-            ),
-          ],
-        ),
+    if (_errorMessage != null) {
+      return AdminErrorState(
+        message: _errorMessage!,
+        onRetry: _fetchProfile,
       );
     }
 
-    if (farmerData == null) {
-      return const Center(
-        child: Text('প্রোফাইল ডেটা পাওয়া যায়নি'),
+    final user = _profile;
+    if (user == null) {
+      return const AdminEmptyState(
+        icon: Icons.person_off,
+        title: 'প্রোফাইল ডেটা পাওয়া যায়নি',
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildProfileCard(),
-          const SizedBox(height: 20),
-          const SizedBox(height: 20),
-          _buildFarmInfoCard(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProfileCard() {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
+    return RefreshIndicator(
+      onRefresh: _fetchProfile,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(Icons.person, color: Colors.green),
-                SizedBox(width: 8),
-                Text(
-                  'ব্যক্তিগত তথ্য',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
+                Card(
+                  elevation: 3,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 28,
+                          backgroundColor:
+                              Colors.green.withValues(alpha: 0.14),
+                          child: Text(
+                            user.name.isNotEmpty
+                                ? user.name[0].toUpperCase()
+                                : 'A',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user.name.isNotEmpty ? user.name : 'নাম নেই',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  Chip(
+                                    label: Text(user.role),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  Chip(
+                                    label: Text(
+                                      user.approved
+                                          ? 'অনুমোদিত'
+                                          : 'অপেক্ষমাণ',
+                                      style: TextStyle(
+                                        color: user.approved
+                                            ? Colors.green[800]
+                                            : Colors.orange[800],
+                                      ),
+                                    ),
+                                    backgroundColor: user.approved
+                                        ? Colors.green[50]
+                                        : Colors.orange[50],
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.person, color: Colors.green),
+                            SizedBox(width: 8),
+                            Text(
+                              'ব্যক্তিগত তথ্য',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 20),
+                        AdminDetailRow(
+                          label: 'ব্যবহারকারীর নাম',
+                          value: user.name.isNotEmpty ? user.name : 'নেই',
+                        ),
+                        AdminDetailRow(label: 'ইমেইল', value: user.email),
+                        AdminDetailRow(
+                          label: 'ফোন নম্বর',
+                          value: user.phoneNumber ?? 'নেই',
+                        ),
+                        AdminDetailRow(label: 'ভূমিকা', value: user.role),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.location_city, color: Colors.green),
+                            SizedBox(width: 8),
+                            Text(
+                              'অতিরিক্ত তথ্য',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 20),
+                        AdminDetailRow(
+                          label: 'বিশেষজ্ঞতা',
+                          value: user.specialization ?? 'নেই',
+                        ),
+                        AdminDetailRow(
+                          label: 'অভিজ্ঞতা',
+                          value: user.experience ?? 'নেই',
+                        ),
+                        AdminDetailRow(
+                          label: 'ঠিকানা',
+                          value: user.address ?? 'নেই',
+                        ),
+                        AdminDetailRow(
+                          label: 'জেলা',
+                          value: user.district ?? 'নেই',
+                        ),
+                        AdminDetailRow(
+                          label: 'উপজেলা',
+                          value: user.upazila ?? 'নেই',
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            _buildInfoRow(
-              'ব্যবহারকারীর নাম',
-              farmerData!['name']?.toString() ??
-                  farmerData!['username']?.toString() ??
-                  'নেই',
-            ),
-            _buildInfoRow('ইমেইল', farmerData!['email']?.toString() ?? 'নেই'),
-            _buildInfoRow('ফোন নম্বর', farmerData!['phoneNumber']?.toString() ?? 'নেই'),
-            _buildInfoRow('ভূমিকা', farmerData!['role']?.toString() ?? 'নেই'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFarmInfoCard() {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.agriculture, color: Colors.green),
-                SizedBox(width: 8),
-                Text(
-                  'কৃষি তথ্য',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildInfoRow('বিশেষজ্ঞতা ক্ষেত্র', farmerData!['specialization']?.toString() ?? 'নেই'),
-            _buildInfoRow('অভিজ্ঞতা', '${farmerData!['experience']?.toString() ?? 'নেই'} বছর'),
-            _buildInfoRow('ঠিকানা', farmerData!['address']?.toString() ?? 'নেই'),
-            _buildInfoRow('জেলা', farmerData!['district']?.toString() ?? 'নেই'),
-            _buildInfoRow('উপজেলা', farmerData!['upazila']?.toString() ?? 'নেই'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              '$label:',
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Colors.grey,
-                fontSize: 15,
-              ),
-            ),
           ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 15,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
